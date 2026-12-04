@@ -145,6 +145,40 @@ harness and **not adopted**:
 consistent with Hero's actual raising chart (vs 3-bet), and one accounting for Hero's limp (vs iso), not by a price
 rule. Phase 3.2 has not started.
 
+#### 1.3.3 Phase 3.2A audit (2026-12-04): Phase 3.2 split into 3.2A (audit, done) and 3.2B (implementation)
+
+[reports/PHASE_3_2A_PREFLOP_RANGE_AUDIT.md](../../reports/PHASE_3_2A_PREFLOP_RANGE_AUDIT.md). No code changed.
+
+Findings that change this roadmap:
+
+- **Confirmed defects A-F** (report §6.1, pinned tests in `tests/bot/preflop-audit-32a.test.ts`):
+  - the squeeze/overcall band reads neither the price nor the size (the 2026-11-29 Q8o and Q4o calls);
+  - one caller switches BB defence from the chart to a wider band;
+  - `scaleRange` widens ranges in a jump;
+  - opponents' open ranges ignore the size;
+  - 100bb chart 3-bets turn into jams at 17-40bb.
+- **Live opens are large.** Half of recorded opens, and 56% of the opens Hero faced, were 5bb or more. Size buckets
+  for opponent ranges are therefore a Phase 3.2 requirement, not a refinement. What range large opens represent is
+  unmeasured (data blocker).
+- **Chart data.**
+  - Greenline page 9 (BTN 3-bet vs open) is suspected mis-transcribed: its 3-bet set is about the opener's range.
+  - The ISO pages are wider than their headlines.
+  - Registration precedence lets Greenline's opponent-conditional pages win every shared spot.
+- **§1.2 item 1 (punishing opponent) is now explained.** The independent pools never squeeze, rarely lead and call
+  down too often, so loose calls realise far more than their equity. The replacement is a pool **validity gate**
+  (negative controls must lose before a pool may judge a preflop calling change), population-calibrated opponents,
+  self-play and cross-play as the primary punishing pool, and property tests that need no opponents (report §7.2).
+
+**Phase 3.2B (proposed, on instruction):**
+1. a fold-only price gate on every non-all-in preflop call;
+2. smooth `scaleRange` widening;
+3. an overcall/squeeze band bounded by the heads-up chart;
+4. `documented` precedence, plus the Greenline page-9 / ISO quarantine if the source can be checked;
+5. the validity gate and the calibrated pool, built before any candidate run. Seeds: dev 36000+, held-out 37000+.
+
+Size buckets, a 17-40bb stack bucket and the missing squeeze / cold-4-bet data follow. They need population data on
+large opens, or licensed or project-run data. The §2 table below still describes the data work.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |

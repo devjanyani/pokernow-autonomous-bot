@@ -40,3 +40,14 @@ seeds:
 4. the recorded-spot valuations show the call positive under the stronger-range assumption as well as the modelled one.
 
 If any fails, the strategy stays unchanged and the candidate stays off (benchmark-only flag).
+
+## Phase 3.2A (written 2026-12-04; audit only, no benchmark campaign)
+
+| Use | Seeds | Status |
+|---|---|---|
+| Continuation valuations of the 2026-11-29 spots (`sim/bot/preflop-consistency.ts --fixture tests/bot/fixtures/live-2026-11-29-preflop.json`) | 35100 | used (development) |
+| Opponent-pool diagnostic (`sim/bot/opponent-profile-diag.ts`) | 35200 | used (development) |
+| **Reserved for Phase 3.2B development** | 36000 + cell index | not run |
+| **Reserved for Phase 3.2B held-out evaluation** (decision rule to be written before the run) | 37000 + cell index | not run |
+
+No held-out seed was used in Phase 3.2A. The 3.1c held-out seeds (34000+) are spent and were not reused.

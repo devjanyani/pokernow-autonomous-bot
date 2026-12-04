@@ -1,10 +1,53 @@
 # Project progress
 
-Last updated: 2026-11-27. Branch `autonomous-bot`. Version 0.9.3.
+Last updated: 2026-12-04. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-11-27, Phase 3.1c: preflop decision consistency; strategy unchanged)
+## Checkpoint (2026-12-04, Phase 3.2A: preflop range architecture, coverage and raise-size audit; documents and tests only)
+
+- **Report:** [reports/PHASE_3_2A_PREFLOP_RANGE_AUDIT.md](reports/PHASE_3_2A_PREFLOP_RANGE_AUDIT.md). No production
+  code changed; version stays 0.9.3; `priceAware` stays off.
+- **2026-11-29 hands:**
+  - **Q8o (h22) and Q4o (h26) BB calls of 9-10bb opens are confirmed defects.** Both came from the squeeze/overcall
+    band (`preflop.ts:321-330`), which has no chart and reads neither price nor size.
+    - Equity against the engine's own ranges is 24% / 22% against 30% needed.
+    - Calling Q8o is −4.8 ± 2.2bb against the engine's own opponent model (300 deals × 2 runouts).
+    - Q4o only called because a 7-hand read of the opener (aggression 1.06) widened its modelled range by 28%
+      (`scaleRange` defect).
+  - **65s (h10) 3-bet:** a questionable choice from a suspect Greenline chart, applied to a 5bb open when it was made
+    for 2.5bb. The Pekarstas chart folds it.
+  - **33 (h32) SB fold:** defensible.
+- **Defects A-F** (each with a pinned test):
+  - price-blind and size-blind overcall band;
+  - a caller switches BB defence from the chart to a wider band;
+  - `scaleRange` widening jump;
+  - opponents' open ranges ignore the size;
+  - 100bb chart 3-bets turned into jams at 17-40bb.
+- **Live opens:** half of all opens in the recordings (215 of 433), and 56% of the opens Hero faced, were 5bb or
+  more. Every chart assumes 2.5-3bb.
+- **Provenance:**
+  - nothing in the preflop path is verified solver data;
+  - Greenline wins every shared spot under registration precedence, including opponent-conditional pages;
+  - Greenline page 9 (BTN 3-bet vs open) is suspected mis-transcribed.
+- **Benchmark validity:** the independent and punisher pools never squeezed a Hero flat call, lead 17-28% when
+  checked to (self-play 68%) and reach showdown 61-71% of the time (self-play 7%). They cannot measure the cost of
+  loose preflop calls.
+- **New:**
+  - fixture `tests/bot/fixtures/live-2026-11-29-preflop.json`;
+  - `tests/bot/preflop-audit-32a.test.ts` (19 tests);
+  - `sim/bot/preflop-size-sweep.ts`, `sim/bot/opponent-profile-diag.ts`;
+  - seeds 35100 / 35200 used, 36000+ / 37000+ reserved.
+- **Verified:** the new test file 19/19 (with the 3.1c file: 38/38); `tsc --noEmit` and `typecheck:tools` pass; lint 0 errors on the new files. The full
+  suite and Chromium were not rerun (no production code changed).
+- **Next:** Phase 3.2B only on instruction. Proposed scope (report §8):
+  - a fold-only price gate;
+  - smooth `scaleRange`;
+  - an overcall band bounded by the heads-up chart;
+  - documented precedence;
+  - a pool validity gate before any benchmark.
+
+## Previous checkpoint (2026-11-27, Phase 3.1c: preflop decision consistency; strategy unchanged)
 
 - **Report:** [reports/PHASE_3_1C_PREFLOP_DECISION_CONSISTENCY.md](reports/PHASE_3_1C_PREFLOP_DECISION_CONSISTENCY.md).
   Version stays 0.9.3: no shipped behaviour changed.

@@ -1,0 +1,659 @@
+{
+ "source": "debug bundle 2026-11-29 (one table), anonymised: names, player ids and table id replaced; hands 10, 22, 26 and 32 (preflop audit, Phase 3.2A)",
+ "hands": [
+  {
+   "handId": "live-2026-11-29:T1:h10",
+   "smallBlind": 1,
+   "bigBlind": 2,
+   "ante": 0,
+   "board": [
+    "Qc",
+    "7c",
+    "Ac",
+    "7s",
+    "5h"
+   ],
+   "seats": [
+    {
+     "seat": 1,
+     "name": "P1",
+     "playerId": "p1",
+     "position": "BTN",
+     "startStack": 182,
+     "dealtIn": true
+    },
+    {
+     "seat": 3,
+     "name": "P3",
+     "playerId": "p3",
+     "position": "SB",
+     "startStack": 81,
+     "dealtIn": true
+    },
+    {
+     "seat": 6,
+     "name": "P6",
+     "playerId": "p6",
+     "position": "BB",
+     "startStack": 227,
+     "dealtIn": true
+    },
+    {
+     "seat": 8,
+     "name": "P8",
+     "playerId": "p8",
+     "position": null,
+     "startStack": 42,
+     "dealtIn": false
+    },
+    {
+     "seat": 9,
+     "name": "P9",
+     "playerId": "p9",
+     "position": "HJ",
+     "startStack": 230,
+     "dealtIn": true
+    },
+    {
+     "seat": 10,
+     "name": "P10",
+     "playerId": "p10",
+     "position": "CO",
+     "startStack": 158,
+     "dealtIn": true
+    }
+   ],
+   "events": [
+    {
+     "seq": 0,
+     "seat": 3,
+     "street": "preflop",
+     "kind": "post-sb",
+     "amount": 1,
+     "to": 1
+    },
+    {
+     "seq": 1,
+     "seat": 6,
+     "street": "preflop",
+     "kind": "post-bb",
+     "amount": 2,
+     "to": 2
+    },
+    {
+     "seq": 2,
+     "seat": 9,
+     "street": "preflop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 3,
+     "seat": 10,
+     "street": "preflop",
+     "kind": "raise",
+     "amount": 10,
+     "to": 10
+    },
+    {
+     "seq": 4,
+     "seat": 1,
+     "street": "preflop",
+     "kind": "raise",
+     "amount": 30,
+     "to": 30
+    },
+    {
+     "seq": 5,
+     "seat": 3,
+     "street": "preflop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 1
+    },
+    {
+     "seq": 6,
+     "seat": 6,
+     "street": "preflop",
+     "kind": "call",
+     "amount": 28,
+     "to": 30
+    },
+    {
+     "seq": 7,
+     "seat": 10,
+     "street": "preflop",
+     "kind": "call",
+     "amount": 20,
+     "to": 30
+    },
+    {
+     "seq": 8,
+     "seat": 6,
+     "street": "flop",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 9,
+     "seat": 10,
+     "street": "flop",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 10,
+     "seat": 1,
+     "street": "flop",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 11,
+     "seat": 6,
+     "street": "turn",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 12,
+     "seat": 10,
+     "street": "turn",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 13,
+     "seat": 1,
+     "street": "turn",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 14,
+     "seat": 6,
+     "street": "river",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 15,
+     "seat": 10,
+     "street": "river",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 16,
+     "seat": 1,
+     "street": "river",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    }
+   ],
+   "heroSeat": 1,
+   "heroCards": [
+    "6s",
+    "5s"
+   ]
+  },
+  {
+   "handId": "live-2026-11-29:T1:h22",
+   "smallBlind": 1,
+   "bigBlind": 2,
+   "ante": 0,
+   "board": [
+    "6s",
+    "As",
+    "Ts"
+   ],
+   "seats": [
+    {
+     "seat": 1,
+     "name": "P1",
+     "playerId": "p1",
+     "position": "BB",
+     "startStack": 131,
+     "dealtIn": true
+    },
+    {
+     "seat": 6,
+     "name": "P6",
+     "playerId": "p6",
+     "position": "CO",
+     "startStack": 306,
+     "dealtIn": true
+    },
+    {
+     "seat": 7,
+     "name": "P7",
+     "playerId": "p7",
+     "position": "BTN",
+     "startStack": 46,
+     "dealtIn": true
+    },
+    {
+     "seat": 8,
+     "name": "P8",
+     "playerId": "p8",
+     "position": null,
+     "startStack": 50,
+     "dealtIn": false
+    },
+    {
+     "seat": 9,
+     "name": "P9",
+     "playerId": "p9",
+     "position": "SB",
+     "startStack": 427,
+     "dealtIn": true
+    }
+   ],
+   "events": [
+    {
+     "seq": 0,
+     "seat": 9,
+     "street": "preflop",
+     "kind": "post-sb",
+     "amount": 1,
+     "to": 1
+    },
+    {
+     "seq": 1,
+     "seat": 1,
+     "street": "preflop",
+     "kind": "post-bb",
+     "amount": 2,
+     "to": 2
+    },
+    {
+     "seq": 2,
+     "seat": 6,
+     "street": "preflop",
+     "kind": "raise",
+     "amount": 20,
+     "to": 20
+    },
+    {
+     "seq": 3,
+     "seat": 7,
+     "street": "preflop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 4,
+     "seat": 9,
+     "street": "preflop",
+     "kind": "call",
+     "amount": 19,
+     "to": 20
+    },
+    {
+     "seq": 5,
+     "seat": 1,
+     "street": "preflop",
+     "kind": "call",
+     "amount": 18,
+     "to": 20
+    },
+    {
+     "seq": 6,
+     "seat": 9,
+     "street": "flop",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 7,
+     "seat": 1,
+     "street": "flop",
+     "kind": "bet",
+     "amount": 40,
+     "to": 40
+    },
+    {
+     "seq": 8,
+     "seat": 6,
+     "street": "flop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 9,
+     "seat": 9,
+     "street": "flop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 0
+    }
+   ],
+   "heroSeat": 1,
+   "heroCards": [
+    "Qs",
+    "8c"
+   ]
+  },
+  {
+   "handId": "live-2026-11-29:T1:h26",
+   "smallBlind": 1,
+   "bigBlind": 2,
+   "ante": 0,
+   "board": [
+    "Ks",
+    "3s",
+    "6c",
+    "6d",
+    "Td"
+   ],
+   "seats": [
+    {
+     "seat": 1,
+     "name": "P1",
+     "playerId": "p1",
+     "position": "BB",
+     "startStack": 170,
+     "dealtIn": true
+    },
+    {
+     "seat": 6,
+     "name": "P6",
+     "playerId": "p6",
+     "position": "CO",
+     "startStack": 293,
+     "dealtIn": true
+    },
+    {
+     "seat": 7,
+     "name": "P7",
+     "playerId": "p7",
+     "position": "BTN",
+     "startStack": 51,
+     "dealtIn": true
+    },
+    {
+     "seat": 9,
+     "name": "P9",
+     "playerId": "p9",
+     "position": "SB",
+     "startStack": 446,
+     "dealtIn": true
+    }
+   ],
+   "events": [
+    {
+     "seq": 0,
+     "seat": 9,
+     "street": "preflop",
+     "kind": "post-sb",
+     "amount": 1,
+     "to": 1
+    },
+    {
+     "seq": 1,
+     "seat": 1,
+     "street": "preflop",
+     "kind": "post-bb",
+     "amount": 2,
+     "to": 2
+    },
+    {
+     "seq": 2,
+     "seat": 6,
+     "street": "preflop",
+     "kind": "raise",
+     "amount": 18,
+     "to": 18
+    },
+    {
+     "seq": 3,
+     "seat": 7,
+     "street": "preflop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 4,
+     "seat": 9,
+     "street": "preflop",
+     "kind": "call",
+     "amount": 17,
+     "to": 18
+    },
+    {
+     "seq": 5,
+     "seat": 1,
+     "street": "preflop",
+     "kind": "call",
+     "amount": 16,
+     "to": 18
+    },
+    {
+     "seq": 6,
+     "seat": 9,
+     "street": "flop",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 7,
+     "seat": 1,
+     "street": "flop",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 8,
+     "seat": 6,
+     "street": "flop",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 9,
+     "seat": 9,
+     "street": "turn",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 10,
+     "seat": 1,
+     "street": "turn",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 11,
+     "seat": 6,
+     "street": "turn",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 12,
+     "seat": 9,
+     "street": "river",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 13,
+     "seat": 1,
+     "street": "river",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 14,
+     "seat": 6,
+     "street": "river",
+     "kind": "check",
+     "amount": 0,
+     "to": 0
+    }
+   ],
+   "heroSeat": 1,
+   "heroCards": [
+    "4d",
+    "Qh"
+   ]
+  },
+  {
+   "handId": "live-2026-11-29:T1:h32",
+   "smallBlind": 1,
+   "bigBlind": 2,
+   "ante": 0,
+   "board": [
+    "Qs",
+    "Jc",
+    "3d",
+    "Ac",
+    "Qh"
+   ],
+   "seats": [
+    {
+     "seat": 1,
+     "name": "P1",
+     "playerId": "p1",
+     "position": "SB",
+     "startStack": 203,
+     "dealtIn": true
+    },
+    {
+     "seat": 6,
+     "name": "P6",
+     "playerId": "p6",
+     "position": "BB",
+     "startStack": 61,
+     "dealtIn": true
+    },
+    {
+     "seat": 8,
+     "name": "P8",
+     "playerId": "p8",
+     "position": "HJ",
+     "startStack": 100,
+     "dealtIn": true
+    },
+    {
+     "seat": 9,
+     "name": "P9",
+     "playerId": "p9",
+     "position": "CO",
+     "startStack": 699,
+     "dealtIn": true
+    },
+    {
+     "seat": 10,
+     "name": "P10",
+     "playerId": "p10",
+     "position": "BTN",
+     "startStack": 97,
+     "dealtIn": true
+    }
+   ],
+   "events": [
+    {
+     "seq": 0,
+     "seat": 1,
+     "street": "preflop",
+     "kind": "post-sb",
+     "amount": 1,
+     "to": 1
+    },
+    {
+     "seq": 1,
+     "seat": 6,
+     "street": "preflop",
+     "kind": "post-bb",
+     "amount": 2,
+     "to": 2
+    },
+    {
+     "seq": 2,
+     "seat": 8,
+     "street": "preflop",
+     "kind": "raise",
+     "amount": 6,
+     "to": 6
+    },
+    {
+     "seq": 3,
+     "seat": 9,
+     "street": "preflop",
+     "kind": "call",
+     "amount": 6,
+     "to": 6
+    },
+    {
+     "seq": 4,
+     "seat": 10,
+     "street": "preflop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 0
+    },
+    {
+     "seq": 5,
+     "seat": 1,
+     "street": "preflop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 1
+    },
+    {
+     "seq": 6,
+     "seat": 6,
+     "street": "preflop",
+     "kind": "raise",
+     "amount": 59,
+     "to": 61
+    },
+    {
+     "seq": 7,
+     "seat": 8,
+     "street": "preflop",
+     "kind": "call",
+     "amount": 55,
+     "to": 61
+    },
+    {
+     "seq": 8,
+     "seat": 9,
+     "street": "preflop",
+     "kind": "fold",
+     "amount": 0,
+     "to": 6
+    }
+   ],
+   "heroSeat": 1,
+   "heroCards": [
+    "3c",
+    "3s"
+   ]
+  }
+ ]
+}

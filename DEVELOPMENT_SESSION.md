@@ -1,5 +1,35 @@
 # Development session log
 
+2026-12-04: Phase 3.2A, preflop range architecture, coverage and raise-size audit, from `f3fca23` (audit only; 0.9.3).
+
+## Current state (checkpoint, Phase 3.2A)
+
+- **Report:** `reports/PHASE_3_2A_PREFLOP_RANGE_AUDIT.md`. No production code changed.
+- **Input:** `debug_bundles/poker-bot-debug-2026-11-29T06-22-38-767Z.json` (git-ignored). Hands 10, 22, 26 and 32 are
+  anonymised in `tests/bot/fixtures/live-2026-11-29-preflop.json`; 44 identifiers were checked, none present.
+- **Tools:**
+  - `sim/bot/preflop-size-sweep.ts`: the shipped engine's answer while one variable changes (open size, seat,
+    depth, callers, table size);
+  - `sim/bot/opponent-profile-diag.ts`: what a benchmark pool does (squeezes, leads, showdowns, what a Hero call
+    earns);
+  - `sim/bot/preflop-consistency.ts` reused with `--fixture`.
+- **Tests:** `tests/bot/preflop-audit-32a.test.ts` (19). The `DEFECT A`-`F` tests pin today's behaviour; Phase 3.2B
+  should flip them deliberately, one flag at a time.
+- **Seeds:** 35100 (valuations) and 35200 (pool diagnostic) used. 36000+ (3.2B dev) and 37000+ (3.2B held-out) are
+  reserved and not run.
+- **Lessons:**
+  - To reproduce a live preflop decision, replay the session's earlier hands into one agent (`observeHand`). Opponent
+    reads change band widths, and the stored decisions hold no profiles.
+  - The decision basis in a bundle contains real player names; quote it only through the anonymised fixture.
+  - Live opens are large (median 5-8bb); the charts and the opponent model assume 2.5-3bb.
+
+## To resume
+
+Only on instruction: Phase 3.2B (report §8; proposed steps 1-3 plus the documented-precedence switch and the pool
+validity gate).
+
+---
+
 2026-11-27: Phase 3.1c, preflop decision consistency, from `19c2ed0` (strategy unchanged; 0.9.3).
 
 ## Current state (checkpoint, Phase 3.1c)
