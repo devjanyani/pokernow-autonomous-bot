@@ -165,3 +165,47 @@ these seeds. Suite `d32` in `sim/bot/v4-bench.ts`: cell `b-six-self-100` (index 
 - **Stage B (40044) and Stage C (39544) were not run; both seeds remain unused** and may be re-registered for a future
   run.
 - No validity claim was made. See `reports/PHASE_3_2D_STATISTICAL_VALIDATION.md`.
+
+## Phase 3.2E (written 2026-12-05, before any Phase 3.2E run; committed before the runs)
+
+Pre-registered self-play admission test. Re-registers the two seeds Phase 3.2D left unused (see above: 40044 and 39544
+were never run). No candidate is run: `contextual` is not evaluated on these seeds.
+
+| Range | Seed (session seed passed to `runCell`) | Size | Status |
+|---|---|---|---|
+| 1 | 40044 | 18,000 ordinary deals (= hands) per engine | run once |
+| 2 | 39544 | 18,000 ordinary deals (= hands) per engine | run once |
+| Reproducibility | 40044 and 39544 | first 1,000 deals per engine, re-run | run once, after the full runs |
+| Held-out | 37036-37045 | – | reserved; not touched |
+
+**Frozen configuration:**
+- Code at commit `40bbe0f` plus the new, passive tool `sim/bot/e32-admission.ts` (it calls `runCell` unchanged):
+  `src/bot` tree `6b5e83af`, `sim/bot/v4-bench.ts` blob `8f1fde0a`.
+- Cell `b-six-self-100`: Hero plus five `bot-v2` opponents (version 2, 150 samples, seeded by slot `500 + slot`),
+  100bb, standard sizes, cash, no straddle. 150 postflop samples for Hero.
+- Engines: `v2` (production baseline), `neg-call-raise` (v2, except a preflop fold facing a raise becomes a call when
+  it costs at most 20bb), `neg-nit` (top ~3.5%: TT+, AK; raises them, folds the rest). All unchanged since 3.2C.
+- **Mode: ordinary paired** (not duplicate). Unit: the deal (one hand). Difference: control − v2, paired by deal.
+- **Interval:** batch means, K = 20 contiguous batches of 900 deals; mean ± t(0.975, 19) = 2.093 · sd(batch means)/√20.
+
+**Admission rule (unchanged from 3.2C/3.2D), applied to each range separately, never pooled:**
+1. batch-means 95% upper bound of `neg-call-raise − v2` < 0;
+2. batch-means 95% upper bound of `neg-nit − v2` < 0;
+3. no illegal or thrown decision by any of the three engines;
+4. accounting: every hand's seat nets sum to zero;
+5. pairing: the three engines' per-hand fingerprints (cards dealt to each seat, button, Hero seat) are identical;
+6. no contamination: v2 changes no decision; `neg-call-raise` changes at least one; `neg-nit` VPIP ≤ 6%;
+7. complete: every run has exactly 18,000 deals;
+8. reproducible: re-running the first 1,000 deals gives bit-identical per-deal results and fingerprints.
+
+The evaluator is **admitted only if both ranges pass**.
+
+**Stopping rules:**
+- No extension of the sample after any result is seen. No other engine, cell, seed or mode.
+- If any check 3-8 fails, the failure is recorded as is; the experiment is not altered or re-run silently.
+- Both ranges are mandatory, so they run concurrently within four workers (no optional evaluation depends on them).
+- An upper bound ≥ 0 at 18,000 is reported as "admission not established", never as equivalence.
+
+**Expected power** (from Stage A of 3.2D, `reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md` §2): about 89% per range for
+`neg-call-raise` at a true 50bb/100 loss (84% at the largest plausible variance), about 81% at its Stage A point
+estimate of 44bb/100; above 97% for `neg-nit`.
