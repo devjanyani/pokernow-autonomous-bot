@@ -51,3 +51,41 @@ If any fails, the strategy stays unchanged and the candidate stays off (benchmar
 | **Reserved for Phase 3.2B held-out evaluation** (decision rule to be written before the run) | 37000 + cell index | not run |
 
 No held-out seed was used in Phase 3.2A. The 3.1c held-out seeds (34000+) are spent and were not reused.
+
+## Phase 3.2B (written 2026-12-04, before the development benchmark ran)
+
+Candidate: `PreflopCorrections.contextual` (engine id `v2-ctx` in `sim/bot/v4-bench.ts`), baseline `v2` = the unchanged
+production strategy of `c3f4a8c`. Suite `b32`: cells `cells32b()` (indices 36-45 of `[...cells(), ...cells31c(), ...cells32b()]`),
+engines `v2`, `v2-ctx`, `neg-loose-call`, `neg-call-any`; 2,000 deals per cell; 150 postflop samples.
+
+| Use | Seeds | Status |
+|---|---|---|
+| Timing smoke (150 deals, `b-six-100-huge`, `b-six-self-100`, v2 and v2-ctx only) | 36039, 36044 | used (development; overlaps the development run's first 150 deals of those cells) |
+| **Development benchmark** (`--suite b32 --seed-base 36000`) | 36000 + cell index (36036-36045) | **used** (run once, 2026-12-04/05; plus one diagnostic re-run of `b-nine-100-std` for `v2-ctx` only, after the exception fix) |
+| **Held-out benchmark** (`--suite b32 --seed-base 37000`) | 37000 + cell index (37036-37045) | **not run** (development gates 1, 2 and 4 failed); still unused and held out |
+
+Punishing cells: `b-six-punish-100`, `b-nine-punish-100-huge`, `b-six-self-100`, `b-nine-self-100-huge`.
+
+Decision rule, fixed before any of these runs:
+
+1. **Validity gate.** A punishing cell is *valid* for judging a preflop calling change only if `neg-call-any − v2` has
+   its 95% upper bound below 0 on that cell. If no punishing cell is valid, or if either negative control is
+   significantly positive (95% lower bound above 0) on a punishing cell, the benchmark is reported as unable to judge
+   preflop calling and **the promotion decision stops: the candidate is not promoted**.
+2. **No degradation on valid cells.** No valid cell may have `v2-ctx − v2` with a 95% upper bound below 0, and the
+   pooled `v2-ctx − v2` over the valid cells must have a 95% lower bound above −10 bb/100 (the "material degradation"
+   threshold), with and without rake.
+3. Every other cell is reported; a significant degradation there is reported and discussed, but those pools were
+   shown in Phase 3.2A not to punish loose calling, so they neither pass nor fail the candidate.
+4. Zero illegal actions and zero legality-gate replacements for `v2-ctx`.
+5. If 1-4 hold on the development seeds, the held-out seeds are run once with the same rule; the candidate is
+   promoted to the production default only if 1-4 also hold there. An improvement is claimed only if the pooled
+   difference on valid cells excludes 0 on the held-out seeds.
+
+**Outcome (recorded after the development run):**
+- Gate 1 failed: `neg-call-any − v2` = +136.6 ± 94.5 on `b-six-punish-100`.
+- Only the two self-play cells were valid.
+- Gate 2 failed: the pooled `v2-ctx − v2` on the valid cells was +10.4 ± 24.7, a lower bound below −10.
+- Gate 4 failed: 2 thrown decisions, since fixed.
+
+The candidate is not promoted; see `reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md` §6.

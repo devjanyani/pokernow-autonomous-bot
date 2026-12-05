@@ -1,10 +1,59 @@
 # Project progress
 
-Last updated: 2026-12-04. Branch `autonomous-bot`. Version 0.9.3.
+Last updated: 2026-12-05. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-12-04, Phase 3.2A: preflop range architecture, coverage and raise-size audit; documents and tests only)
+## Checkpoint (2026-12-05, Phase 3.2B: raise-size-aware preflop candidate; implemented, evaluated, NOT promoted)
+
+- **Report:** [reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md](reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md); tables in
+  [reports/PHASE_3_2B_BENCHMARK.md](reports/PHASE_3_2B_BENCHMARK.md).
+- **No behaviour change:**
+  - the production default is unchanged (version stays 0.9.3);
+  - the new flag `PreflopCorrections.contextual` is **off** in versions 1, 2 and 3 and in the extension;
+  - `priceAware` stays off.
+- **Candidate** (`contextual`, benchmark id `v2-ctx`):
+  - **Price gate:** a preflop call must pass equity against the engine's own ranges × realisation, against the
+    incremental price plus a margin.
+  - **Chart applicability:** a chart applies only to opens up to 3.5bb (it was made for 2.5bb). Beyond that, only
+    value 3-bets stay and the rest is gated.
+  - **Multiway:** the continue set is bounded by the heads-up chart for the same seats.
+  - **Range consistency:** continuations are ranked within Hero's own entering range (open, isolation raise, limp or
+    flat call).
+  - **Medium stacks:** a re-jam bound at 17-40bb.
+  - **Opponent ranges:** smooth `scaleRange` widening; a large open is judged against a stated 50/50 mixture of two
+    hypotheses about its range.
+  - **Inputs:** new additive fields in `classifyPreflop`: Hero's entry, commitment, dead money, open-size bucket,
+    provenance and invalid-state reasons.
+- **2026-11-29 cases under the candidate:**
+  - Q8o (h22) and Q4o (h26) fold;
+  - 65s (h10) folds a 5bb open instead of 3-betting from a 2.5bb chart;
+  - 33 (h32) still folds, narrowly;
+  - small-open blind defence is identical to the baseline.
+- **Development benchmark** (seeds 36036-36045, 10 cells × 2,000 deals):
+  - **Gate 1 failed:** the call-anything negative control *gained* +136.6 ± 94.5 bb/100 against the six-handed
+    punisher pool. Only version 2 self-play punished it (−306 and −276).
+  - **Gate 2 failed:** on those valid cells the candidate was level with v2, +10.4 ± 24.7 bb/100, so a material loss
+    cannot be ruled out.
+  - On the passive pools the candidate lost (pooled over all cells −16.3 ± 14.6).
+  - **Gate 4 failed:** 2 thrown decisions, from a zero open size over four limpers. Fixed, with a regression test.
+  - Held-out seeds 37036-37045 **not run**.
+- **New:**
+  - `src/bot/strategy/preflop-contextual.ts`;
+  - `tests/bot/preflop-contextual-32b.test.ts` (31 tests);
+  - `sim/bot/b32-report.ts`;
+  - suite `b32`, controls `neg-call-any` and sizing `huge` in `sim/bot/v4-bench.ts`;
+  - `--candidate` in `sim/bot/preflop-size-sweep.ts`.
+- **Verified:**
+  - new test file 31/31;
+  - full unit suite 1,351/1,351 (99 files, at most 4 workers);
+  - `tsc --noEmit` and `typecheck:tools` pass;
+  - lint 0 errors.
+  - Production build and Chromium were not run: nothing in the production default changed and the candidate was
+    rejected.
+- **Next:** Phase 3.2C / 3.3 only on instruction. See the report's §7 and the roadmap §1.3.4.
+
+## Previous checkpoint (2026-12-04, Phase 3.2A: preflop range architecture, coverage and raise-size audit; documents and tests only)
 
 - **Report:** [reports/PHASE_3_2A_PREFLOP_RANGE_AUDIT.md](reports/PHASE_3_2A_PREFLOP_RANGE_AUDIT.md). No production
   code changed; version stays 0.9.3; `priceAware` stays off.

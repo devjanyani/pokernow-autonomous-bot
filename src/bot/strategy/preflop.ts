@@ -38,6 +38,7 @@ import { Candidate, EquitySummary, PreflopCoverage, PreflopSource } from './type
 import { realizationFactor } from './postflop';
 import { VillainModel } from './villains';
 import { classifyPreflop, describePreflopContext } from './preflop-context';
+import { enteringRange, priceGate, rankInRange } from './preflop-contextual';
 
 /**
  * Phase 3.1 corrections, each OFF unless set (versions 1, 2 and 3 never set them; benchmarks and the v4 work do):
@@ -61,7 +62,27 @@ import { classifyPreflop, describePreflopContext } from './preflop-context';
  *                     the increment and Hero's chips already in are sunk. Raises are never added; charts, computed
  *                     all-in calls and every other branch are untouched.
  */
-export interface PreflopCorrections { consistentOpener?: boolean; chartSizes?: boolean; priceAware?: boolean }
+/*
+ * Phase 3.2B candidate, OFF unless set (benchmarks and tests only; the extension never sets it):
+ *   contextual        Facing-raise decisions read the actual open size, price, effective stack and Hero's own entering
+ *                     action (preflop-context.ts), and every continuation that is not taken straight from a chart used
+ *                     within its assumptions must pass a price gate (preflop-contextual.ts priceGate). In detail:
+ *                     - facing one raise: a chart is used as-is only for an open of up to 3.5bb (its assumption is
+ *                       2.5bb); beyond that its 3-bets are kept only for value hands and its other continuing hands
+ *                       are price-gated calls. With callers, the continue set is the heads-up chart's continue set
+ *                       for the same seats (never wider), price-gated; with no chart, the band's calls are
+ *                       price-gated (fold-only). After Hero limped, continuations are ranked within Hero's limp range.
+ *                     - facing a 3-bet after Hero's raise, or a 3-bet after Hero flat-called: the chart is used as-is
+ *                       only after a standard first-in open with no callers; otherwise value 4-bets are kept and
+ *                       hands are call candidates when they rank in the top (1 - price) of Hero's own entering range,
+ *                       then price-gated.
+ *                     - 17-40bb: a raise the commitment rule would turn into an all-in is kept only for hands in the
+ *                       opponent model's own re-jam band at that depth (or the value band); the rest is price-gated.
+ *                     - opponent ranges: scaleRangeSmooth instead of the jumping scaleRange (agent.ts).
+ *                     Charts used within their assumptions, all-in calls, short-stack, heads-up-table and unopened
+ *                     branches are untouched.
+ */
+export interface PreflopCorrections { consistentOpener?: boolean; chartSizes?: boolean; priceAware?: boolean; contextual?: boolean }
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
@@ -376,6 +397,97 @@ export function decidePreflop(
     raiseTo = la.maxRaiseTo;
   }
 
+  // ---- Phase 3.2B candidate (contextual, off by default): context-aware continuation (see PreflopCorrections) ----
+  let rule: string | undefined;
+  const notes32: string[] = [];
+  if (corrections.contextual && library && !facingJam && !hu && effBB > 16 && raises >= 1 && toCall > 0 && la.canCall) {
+    const chartUsed = chartQuality !== null;
+    const price = toCall / Math.max(1, pot + toCall);
+    const gated = (valueRaise: number, candidate: boolean, why: string) => {
+      const raiseShare = clamp(valueRaise, 0, 1), rest = 1 - raiseShare;
+      let call = 0, gateText = '';
+      if (candidate && rest > 1e-9) {
+        const g = priceGate(h, heroSeat, heroCards, villains, ctx, rng, toCall, pot, behind);
+        if (g.est) equity = { ...g.est };
+        gateText = `price gate: ${g.text}: ${g.pass ? 'call' : 'fold'}`;
+        if (g.pass) call = rest;
+      } else if (rest > 1e-9) gateText = 'not a continuation candidate: fold';
+      mix.raise = raiseShare; mix.allin = 0; mix.call = call; mix.fold = rest - call;
+      notes32.push(why);
+      if (gateText) notes32.push(gateText);
+    };
+    if (raises === 1 && ctx.openSizeBB === null) ctx.invalid.push('the first raise has no usable size');
+    if (ctx.invalid.length) {
+      rule = 'invalid-state';
+      notes32.push(`state incomplete or inconsistent (${ctx.invalid.join('; ')}): the shipped rule decided`);
+    } else if (raises === 1 && heroRaiseLevel === 0) {
+      const valueTop = clamp(0.3 * openerF, 0.025, 0.12) * (callersAfterRaise ? 0.85 : 1);
+      const standard = ctx.openSizeBucket === 'standard';
+      const size = `open ${ctx.openSizeBB!.toFixed(1)}bb (${ctx.openSizeBucket})`;
+      if (ctx.heroLimped) {
+        rule = 'after-limp-entering-range';
+        const er = enteringRange(ctx, h, library);
+        const rk = er ? rankInRange(er.range, cls) : null;
+        gated(inTop(cls, valueTop), rk !== null && rk <= 1 - price, `Hero limped first and faces a raise (${size}): value raises top ${(100 * valueTop).toFixed(1)}%; a call is considered when the hand ranks in the top ${(100 * (1 - price)).toFixed(0)}% of Hero's limp range (${er?.source ?? 'none'}; rank ${rk === null ? 'not in it' : `${(100 * rk).toFixed(0)}%`})`);
+      } else if (callersAfterRaise === 0 && chartUsed && standard) {
+        rule = 'chart-within-assumptions';
+        notes32.push(`the chart is used as-is: ${size} is within its assumption (2.5bb; up to 3.5bb accepted)`);
+      } else if (callersAfterRaise === 0 && chartUsed) {
+        rule = 'chart-outside-size';
+        gated((mix.raise + mix.allin) * inTop(cls, valueTop), mix.fold < 1 - 1e-9, `the chart assumes a 2.5bb open and the ${size} is outside it: its 3-bets are kept only for value hands (top ${(100 * valueTop).toFixed(1)}%), its other continuing hands must pass the price gate`);
+      } else if (callersAfterRaise > 0) {
+        const ob = opener!.pos!.behindPreflop;
+        const m = ob <= 5 ? library.find({ scenario: 'vs-open', players: dealt.length, heroBehind: hero.pos!.behindPreflop, villainBehind: ob, effStackBB: effBB, anteBB: h.ante / bb }) : null;
+        if (m) {
+          rule = 'overcall-bounded-by-hu-chart';
+          const hm = library.mixFor(m, heroCards);
+          gated(mix.raise + mix.allin, hm.fold < 1 - 1e-9, `with ${callersAfterRaise} caller(s) (${ctx.callerPositions.join(', ')}) and ${size}: squeeze only the band's value (top ${(100 * valueTop).toFixed(1)}%); the continue set is bounded by the heads-up chart for the same seats (${library.cite(m)}), which ${hm.fold < 1 - 1e-9 ? 'continues' : 'folds'} this hand`);
+        } else {
+          rule = 'band-gated';
+          gated(mix.raise + mix.allin, mix.call > 1e-9, `no chart for this spot (${size}, ${callersAfterRaise} caller(s)): the band's calls must pass the price gate`);
+        }
+      } else {
+        rule = 'band-gated';
+        gated(mix.raise + mix.allin, mix.call > 1e-9, `no chart for this spot (${size}): the band's calls must pass the price gate`);
+      }
+    } else if (raises === 2 && (heroRaiseLevel === 1 || ctx.heroCalledRaise)) {
+      const er = enteringRange(ctx, h, library);
+      const rk = er ? rankInRange(er.range, cls) : null;
+      const inEntering = rk !== null && rk <= 1 - price;
+      const mult = ctx.lastRaiser!.multipleOfPrevious;
+      const within = heroRaiseLevel === 1 && chartUsed && callersAfterRaise === 0 && ctx.callersBeforeLastRaise === 0 && ctx.heroEntry === 'rfi' && ctx.heroEntryToBB <= 3.5 + 1e-9 && mult <= 4.5;
+      if (within) {
+        rule = 'chart-within-assumptions';
+        notes32.push(`the chart is used as-is: Hero opened first in to ${ctx.heroEntryToBB.toFixed(1)}bb and the 3-bet is ${mult.toFixed(1)}x`);
+      } else {
+        rule = heroRaiseLevel === 1 ? 'vs-3bet-entering-range' : 'flat-then-3bet-entering-range';
+        const sourceCalls = heroRaiseLevel === 1 && mix.call > 1e-9;
+        gated(mix.raise + mix.allin, sourceCalls || inEntering,
+          `Hero ${ctx.heroEntry === 'call' ? 'flat-called the open' : `entered with ${ctx.heroEntry} to ${ctx.heroEntryToBB.toFixed(1)}bb`} and faces a ${mult.toFixed(1)}x re-raise${chartUsed ? ' (the chart assumes a standard first-in open and a heads-up 3-bet)' : ''}: value re-raises kept; a call is considered when the hand ranks in the top ${(100 * (1 - price)).toFixed(0)}% of Hero's entering range (${er?.source ?? 'none'}; ${rk === null ? 'the hand is not in that range, so the earlier action did not come from it and no continuation is added' : `rank ${(100 * rk).toFixed(0)}%`})${sourceCalls ? ', or the source continues it' : ''}`);
+      }
+    }
+  }
+  // Phase 3.2B: medium stacks (17-40bb). A raise the commitment rule would make an all-in is kept only for the re-jam band.
+  if (corrections.contextual && library && !hu && raises >= 1 && !facingJam && effBB > 16 && effBB < 40 && la.canRaise && mix.raise > 1e-9) {
+    const step = bb >= 2 ? 1 : 0.01;
+    const to0 = clamp(Math.round(raiseTo / step) * step, la.minRaiseTo || raiseTo, la.maxRaiseTo || raiseTo);
+    if (to0 >= 0.45 * heroTotal) {
+      const w = Math.max(jamFraction(effBB) * 0.5, raises === 1 ? clamp(0.3 * openerF, 0.025, 0.12) : 0.026);
+      const keep = mix.raise * inTop(cls, w);
+      const rest = mix.raise - keep;
+      mix.raise = keep;
+      let call = 0;
+      if (rest > 1e-9 && la.canCall) {
+        const g = priceGate(h, heroSeat, heroCards, villains, ctx, rng, toCall, pot, behind);
+        if (g.pass) call = rest;
+        notes32.push(`price gate: ${g.text}: ${g.pass ? 'call' : 'fold'}`);
+      }
+      mix.call += call; mix.fold += rest - call;
+      rule = (rule ? `${rule}+` : '') + 'medium-stack-jam-bound';
+      notes32.push(`at ${effBB.toFixed(0)}bb a raise to ${to0} commits Hero (all-in): jam only the re-jam band top ${(100 * w).toFixed(1)}% (the opponent model's own re-jam width at this depth, or the value band); the 100bb chart is outside its stack assumption here`);
+    }
+  }
+
   // ---- Phase 3.1c candidate (priceAware, off by default): price check for the two price-blind heuristic bands ----
   if (corrections.priceAware && priceBlind && !facingJam && mix.fold > 1e-9 && toCall > 0 && la.canCall) {
     const inPot = villains.filter((v) => v.line !== 'unacted' && !seatOf(h, v.seat).folded);
@@ -429,6 +541,7 @@ export function decidePreflop(
   const gap = callEv !== null ? Math.abs(callEv) : null;
   if (chartQuality !== null && source === 'heuristic') source = chartQuality === 'exact' ? 'chart' : 'chart-approx';
   for (const n of notes) basis.push(n.startsWith('price check') ? `phase 3.1c: ${n}` : `phase 3.1: ${n}`);
-  const coverage: PreflopCoverage = { situation: ctx.situation, source, context: describePreflopContext(ctx), ctx };
+  for (const n of notes32) basis.push(`phase 3.2B [${rule}]: ${n}`);
+  const coverage: PreflopCoverage = { situation: ctx.situation, source, context: describePreflopContext(ctx), ctx, ...(rule ? { rule } : {}) };
   return { candidates, chosen, basis, adjustments, equity, evGap: gap, evGapSe: callEvSe, coverage };
 }

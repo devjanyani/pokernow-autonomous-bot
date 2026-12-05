@@ -162,6 +162,60 @@ export function scaleRange(r: Range, s: number): Range {
   return out;
 }
 
+/**
+ * Phase 3.2B candidate (used only when the `contextual` preflop correction is on): a CONTINUOUS version of scaleRange.
+ * Widening adds exactly (s - 1) x the range's own mass, taken from the strongest hands of the equity ordering that the
+ * range does not already contain in full (partial weights fill first), so a 1.06 read widens a 27.8% range to ~29.5%,
+ * not ~35% as the union with an unrelated prefix did (Phase 3.2A, DEFECT C). Narrowing is scaleRange's proportional
+ * narrowing without its 5% dead zone. s = 1 returns the range unchanged. HEURISTIC adjustment, as scaleRange.
+ */
+export function scaleRangeSmooth(r: Range, s: number): Range {
+  if (!(s > 0) || s === 1) return r;
+  if (s < 1) return narrowRangeTo(r, s);
+  const frac = rangeFraction(r);
+  let add = (Math.min(0.95, frac * s) - frac) * NUM_COMBOS;
+  if (add <= 0) return r;
+  const out = new Float64Array(r);
+  for (const c of CLASS_ORDER) {
+    if (add <= 1e-12) break;
+    const ks = COMBOS_OF.get(c.name)!;
+    let room = 0;
+    for (const k of ks) room += 1 - out[k];
+    if (room <= 1e-12) continue;
+    const f = Math.min(1, add / room);
+    for (const k of ks) out[k] += (1 - out[k]) * f;
+    add -= room * f;
+  }
+  return out;
+}
+
+const COMBOS_OF: Map<string, number[]> = (() => {
+  const m = new Map<string, number[]>();
+  for (let k = 0; k < NUM_COMBOS; k++) { const c = COMBO_CLASS[k]; if (!m.has(c)) m.set(c, []); m.get(c)!.push(k); }
+  return m;
+})();
+
+/** scaleRange's narrowing (keep the strongest classes of the range until the mass is frac x s), for any s < 1. */
+export function narrowRangeTo(r: Range, s: number): Range {
+  let keep = rangeFraction(r) * s * NUM_COMBOS;
+  const mass = new Map<string, number>();
+  for (let k = 0; k < NUM_COMBOS; k++) if (r[k] > 0) mass.set(COMBO_CLASS[k], (mass.get(COMBO_CLASS[k]) ?? 0) + r[k]);
+  const factor = new Map<string, number>();
+  for (const c of CLASS_ORDER) {
+    const m = mass.get(c.name) ?? 0;
+    if (m <= 0) continue;
+    const f = Math.max(0, Math.min(1, keep / m));
+    factor.set(c.name, f);
+    keep -= m * f;
+  }
+  const out = new Float64Array(NUM_COMBOS);
+  for (let k = 0; k < NUM_COMBOS; k++) if (r[k] > 0) out[k] = r[k] * (factor.get(COMBO_CLASS[k]) ?? 0);
+  return out;
+}
+
+/** Options of the opponent range estimate. smoothScale: Phase 3.2B candidate (scaleRangeSmooth instead of scaleRange). */
+export interface PreflopRangeOptions { smoothScale?: boolean }
+
 export interface PreflopRangeEstimate { range: Range; line: PreflopLine; basis: 'precomputed-chart' | 'solver' | 'computed' | 'heuristic'; source: string }
 
 /**
@@ -170,7 +224,7 @@ export interface PreflopRangeEstimate { range: Range; line: PreflopLine; basis: 
  * call or 4-bet of a 3-bet) takes the pack's range for that seat, adjusted for the player's measured
  * tendencies; anything else falls back to the percentile bands.
  */
-export function opponentPreflopRange(h: HandState, seat: number, t: Tendencies = NEUTRAL, lib?: StrategyLibrary): PreflopRangeEstimate {
+export function opponentPreflopRange(h: HandState, seat: number, t: Tendencies = NEUTRAL, lib?: StrategyLibrary, opts: PreflopRangeOptions = {}): PreflopRangeEstimate {
   const line = preflopLine(h, seat);
   if (line.kind === 'unacted') return { range: fullRange(), line, basis: 'heuristic', source: 'has not acted: any two cards' };
   const map = lib ? LINE_SPOT[line.kind] : undefined;
@@ -187,7 +241,7 @@ export function opponentPreflopRange(h: HandState, seat: number, t: Tendencies =
       const w = lib.classWeights(m, map.actions);
       if (w.size > 0) {
         const base = rangeFromClasses(w);
-        const range = scaleRange(base, map.knob === 'A' ? t.preflopAggression : t.looseness);
+        const range = (opts.smoothScale ? scaleRangeSmooth : scaleRange)(base, map.knob === 'A' ? t.preflopAggression : t.looseness);
         return { range, line, basis: m.basisTag as PreflopRangeEstimate['basis'], source: lib.cite(m) + note };
       }
     }

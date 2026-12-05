@@ -13,7 +13,7 @@ import type { PreflopContext, PreflopSituation } from './preflop-context';
  *   heuristic    hand-set percentile rule (no data for the situation)
  */
 export type PreflopSource = 'chart' | 'chart-approx' | 'hu-chart' | 'push-fold' | 'computed' | 'heuristic';
-export interface PreflopCoverage { situation: PreflopSituation; source: PreflopSource; context: string; ctx: PreflopContext }
+export interface PreflopCoverage { situation: PreflopSituation; source: PreflopSource; context: string; ctx: PreflopContext; /** Phase 3.2B candidate only: reason code of the contextual rule that decided (absent otherwise). */ rule?: string }
 
 /** How a number or choice was obtained. Shown in every decision explanation. */
 export type Basis =
@@ -78,7 +78,7 @@ export interface Decision {
   /** Which engine was asked for, which one decided, and why they differ (set by BotAgent for every decision). */
   strategy?: StrategyNote;
   /** Preflop decisions: the classified situation and the source that decided it (Phase 3.1). */
-  preflop?: { situation: PreflopSituation; source: PreflopSource; context: string };
+  preflop?: { situation: PreflopSituation; source: PreflopSource; context: string; /** Phase 3.2B candidate only (absent in the shipped engines). */ rule?: string };
 }
 
 export type EngineName = 'v1' | 'v2' | 'v3';

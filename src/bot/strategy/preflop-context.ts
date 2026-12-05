@@ -88,6 +88,40 @@ export interface PreflopContext {
   deadSmallBlind: boolean;
   /** Voluntary preflop actions so far, in order. */
   sequence: PreflopStep[];
+  /**
+   * Phase 3.2B (additive; nothing before 3.2B reads these). How Hero entered this hand, from Hero's FIRST voluntary
+   * preflop action: 'rfi' first raise in an unopened pot, 'iso' first raise over limpers, 'limp' / 'overlimp' a call
+   * with no raise before it, 'call' a call of a raise, '3bet' / '4bet+' a re-raise. With no voluntary action yet:
+   * 'blind' (Hero posted the small or big blind; forced, not a choice), 'posted' (Hero posted a live big blind outside the
+   * blinds on entering or returning: forced, never read as aggression) or 'none'.
+   */
+  heroEntry: HeroEntry;
+  /** Street commitment of Hero's entering action in big blinds (the raise-to or call-to amount; 0 for a forced post). */
+  heroEntryToBB: number;
+  /** Chips Hero has already put in this street, in big blinds (sunk: they never count against a call). */
+  heroCommittedBB: number;
+  /** Chips in the pot that no live player can still contest as a bet: antes, dead posts and folded players' chips (big blinds). */
+  deadMoneyBB: number;
+  /** Callers since the last raise, as positions in action order. */
+  callerPositions: string[];
+  /**
+   * First raise's size with one big blind per limper removed (the conventional "open + 1bb per limper" sizing; never
+   * below min(raise, 2bb)), in big blinds, and its bucket: 'standard' up to 3.5bb, 'large' above 3.5bb up to 6bb, 'very-large' above 6bb.
+   * Null when there is no raise or the recorded size is not a positive number.
+   */
+  openSizeBB: number | null;
+  openSizeBucket: 'standard' | 'large' | 'very-large' | null;
+  /** Where each input comes from: observed from the tracker's state, inferred by a model, or unavailable. */
+  provenance: { positions: 'observed'; sizes: 'observed' | 'missing'; stacks: 'observed'; heroEntry: 'observed'; opponentRanges: 'inferred'; rake: 'unavailable' };
+  /** Reasons the state is incomplete or inconsistent (empty when every input needed by a facing-raise decision is valid). */
+  invalid: string[];
+}
+
+export type HeroEntry = 'none' | 'blind' | 'posted' | 'rfi' | 'iso' | 'limp' | 'overlimp' | 'call' | '3bet' | '4bet+';
+
+/** Bucket of an open size (big blinds, limper add-ons removed). */
+export function openSizeBucket(bb: number): 'standard' | 'large' | 'very-large' {
+  return bb <= 3.5 + 1e-9 ? 'standard' : bb <= 6 + 1e-9 ? 'large' : 'very-large';
 }
 
 const SHORT_BB = 16;
@@ -110,12 +144,21 @@ export function classifyPreflop(h: HandState, heroSeat: number): PreflopContext 
   const dealt = h.seats.filter((s) => s.dealtIn);
   const sequence: PreflopStep[] = [];
   let raises = 0, limpers = 0, callersSince = 0, callersBefore = 0, heroRaiseLevel = 0, heroLimped = false, heroCalledRaise = false;
+  let heroEntry: HeroEntry | null = null, heroEntryTo = 0;
+  let callerPositions: string[] = [];
+  const invalid: string[] = [];
   let opener: PreflopContext['opener'] = null, lastRaiser: PreflopContext['lastRaiser'] = null;
   let lastRaiseTo = h.straddle > 0 ? h.straddle : bb;
   const acted = new Set<number>();
   for (const e of h.events) {
     if (e.street !== 'preflop' || e.kind.startsWith('post')) continue;
     const s = seatOf(h, e.seat);
+    if (e.kind === 'raise' && !(Number.isFinite(e.to) && e.to > 0)) invalid.push(`event ${e.seq}: raise size missing or invalid`);
+    if (e.seat === heroSeat && heroEntry === null && (e.kind === 'raise' || e.kind === 'call')) {
+      heroEntry = e.kind === 'raise' ? (raises === 0 ? (limpers > 0 ? 'iso' : 'rfi') : raises === 1 ? '3bet' : '4bet+')
+        : raises === 0 ? (limpers > 0 ? 'overlimp' : 'limp') : 'call';
+      heroEntryTo = e.to / bb;
+    }
     acted.add(e.seat);
     sequence.push({ seat: e.seat, position: s.pos!.label, kind: e.kind as PreflopStep['kind'], toBB: e.to / bb, allIn: e.allIn });
     if (e.kind === 'raise') {
@@ -125,11 +168,11 @@ export function classifyPreflop(h: HandState, heroSeat: number): PreflopContext 
       lastRaiser = { seat: e.seat, position: s.pos!.label, behindPreflop: s.pos!.behindPreflop, toBB: e.to / bb, multipleOfPrevious: mult, allIn: e.allIn };
       lastRaiseTo = e.to;
       callersBefore = raises >= 2 ? callersSince : 0;
-      callersSince = 0;
+      callersSince = 0; callerPositions = [];
       if (e.seat === heroSeat) heroRaiseLevel = raises;
     } else if (e.kind === 'call') {
       if (raises === 0) { limpers++; if (e.seat === heroSeat) heroLimped = true; }
-      else { callersSince++; if (e.seat === heroSeat) heroCalledRaise = true; }
+      else { callersSince++; callerPositions.push(s.pos!.label); if (e.seat === heroSeat) heroCalledRaise = true; }
     }
   }
   const inPot = dealt.filter((s) => !s.folded);
@@ -157,6 +200,15 @@ export function classifyPreflop(h: HandState, heroSeat: number): PreflopContext 
   const toCallBB = la.callAmount / bb;
   const facingAllIn = raises >= 1 && toCallBB > 0 && ((lastRaiser?.allIn ?? false) || la.callAmount >= 0.4 * hero.stack);
   const potBB = h.seats.reduce((t, s) => t + s.totalCommit, 0) / bb;
+  const posted = h.events.some((e) => e.street === 'preflop' && e.seat === heroSeat && e.kind === 'post-live');
+  const entry: HeroEntry = heroEntry ?? (hp.isSmallBlind || hp.isBigBlind ? 'blind' : posted ? 'posted' : 'none');
+  const liveCommit = inPot.reduce((t, s) => t + s.streetCommit, 0) / bb;
+  // One big blind per limper is removed, but never below the smaller of the raise itself and a 2bb min-open (a small
+  // raise over many limpers is a small isolation raise, not a size of zero or less).
+  const rawOpen = opener ? Math.max(opener.toBB - opener.overLimpers, Math.min(opener.toBB, 2)) : null;
+  const openOk = rawOpen !== null && Number.isFinite(rawOpen) && rawOpen > 0;
+  if (raises > 0 && !opener) invalid.push('a raise is counted but no opener was recorded');
+  if (!(la.callAmount >= 0) || !Number.isFinite(la.callAmount)) invalid.push('amount to call is not a valid number');
   return {
     situation, facingAllIn, shortStack: effBB <= SHORT_BB,
     blindDefense: (hp.isSmallBlind || hp.isBigBlind) && raises === 1 && !heroLimped && heroRaiseLevel === 0 && !heroCalledRaise,
@@ -167,6 +219,11 @@ export function classifyPreflop(h: HandState, heroSeat: number): PreflopContext 
     opener, lastRaiser, toCallBB, potBB, effectiveStackBB: effBB, heroStackBB, anteBB: h.ante / bb, straddleBB: h.straddle / bb,
     deadSmallBlind: dealt.length > 2 && !dealt.some((s) => s.pos!.isSmallBlind),
     sequence,
+    heroEntry: entry, heroEntryToBB: heroEntryTo, heroCommittedBB: hero.streetCommit / bb,
+    deadMoneyBB: Math.max(0, potBB - liveCommit), callerPositions,
+    openSizeBB: openOk ? rawOpen : null, openSizeBucket: openOk ? openSizeBucket(rawOpen!) : null,
+    provenance: { positions: 'observed', sizes: raises > 0 && !openOk ? 'missing' : 'observed', stacks: 'observed', heroEntry: 'observed', opponentRanges: 'inferred', rake: 'unavailable' },
+    invalid,
   };
 }
 

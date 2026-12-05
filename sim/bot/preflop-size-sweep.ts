@@ -7,6 +7,7 @@
 //   npx tsx sim/bot/preflop-size-sweep.ts                 (every built-in sweep, markdown tables)
 //   npx tsx sim/bot/preflop-size-sweep.ts --sweep q8o     (one sweep: q8o, q4o, 65s, 33, pos, depth, callers, table, sizes-all)
 //   npx tsx sim/bot/preflop-size-sweep.ts --json out.json
+//   npx tsx sim/bot/preflop-size-sweep.ts --candidate      (Phase 3.2B: the same sweeps with the `contextual` candidate on)
 //
 // A spot is described by: players dealt in, Hero's hand and seat label, the opener's label and size (bb), the labels
 // of players who call the open before Hero, and one stack depth (bb) for everyone. Everyone else folds in turn.
@@ -14,6 +15,7 @@
 
 import * as fs from 'fs';
 import { BotAgent } from '../../src/bot/agent';
+import type { PreflopCorrections } from '../../src/bot/strategy/preflop';
 import { CardId, handClass, parseCardStrict } from '../../src/bot/cards';
 import { rangeFraction } from '../../src/bot/ranges/range';
 import type { VillainModel } from '../../src/bot/strategy/villains';
@@ -45,6 +47,8 @@ export interface SweepRow {
   potBB: number;
   needed: number;
   raiseToBB: number | null;
+  /** Phase 3.2B candidate: the contextual rule's reason code (absent for the shipped engine). */
+  code?: string;
 }
 
 const BB = 2;
@@ -72,10 +76,10 @@ export function buildSpot(sp: SweepSpot): { h: HandState; heroSeat: number } {
   return { h, heroSeat };
 }
 
-export function sweepRow(sp: SweepSpot): SweepRow {
+export function sweepRow(sp: SweepSpot, corrections: PreflopCorrections = {}): SweepRow {
   const { h, heroSeat } = buildSpot(sp);
   const cards: [CardId, CardId] = [card(sp.hero.slice(0, 2)), card(sp.hero.slice(2, 4))];
-  const agent = new BotAgent({ seed: 7 });
+  const agent = new BotAgent({ seed: 7, preflopCorrections: corrections });
   const d = agent.decideSync(h, heroSeat, cards, 2000);
   const prep = (agent as unknown as { prepare(h: HandState, s: number, c: [CardId, CardId]): { villains: VillainModel[] } }).prepare(h, heroSeat, cards);
   const la = legalActions(h, heroSeat)!;
@@ -96,6 +100,7 @@ export function sweepRow(sp: SweepSpot): SweepRow {
     openerRangePct: opener ? 100 * rangeFraction(opener.range) : null, callerRangesPct: callers.map((v) => 100 * rangeFraction(v.range)),
     toCallBB: la.callAmount / BB, potBB: potTotal(h) / BB, needed: la.callAmount / (potTotal(h) + la.callAmount),
     raiseToBB: raise?.to !== undefined ? raise.to / BB : null,
+    ...(d.preflop?.rule ? { code: d.preflop.rule } : {}),
   };
 }
 
@@ -103,7 +108,7 @@ const pc = (x: number) => `${(100 * x).toFixed(0)}`;
 export function mdTable(title: string, rows: SweepRow[], vary: (r: SweepRow) => string): string {
   const out = [`#### ${title}`, '', '| Varied | Situation | To call (bb) | Pot (bb) | Needs | Opener range (model) | Callers (model) | Fold / Call / Raise / All-in % | Raise to (bb) | Source | Size note | Rule |', '|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of rows) {
-    out.push(`| ${vary(r)} | ${r.situation} | ${r.toCallBB.toFixed(1)} | ${r.potBB.toFixed(1)} | ${(100 * r.needed).toFixed(1)}% | ${r.openerRangePct?.toFixed(1) ?? '–'}% | ${r.callerRangesPct.map((x) => x.toFixed(1) + '%').join(', ') || '–'} | ${pc(r.freqs.fold)} / ${pc(r.freqs.call)} / ${pc(r.freqs.raise)} / ${pc(r.freqs.allin)} | ${r.raiseToBB ?? '–'} | ${r.source} | ${r.sizeNote ? 'yes' : ''} | ${r.rule.slice(0, 150).replace(/\|/g, '/')} |`);
+    out.push(`| ${vary(r)} | ${r.situation} | ${r.toCallBB.toFixed(1)} | ${r.potBB.toFixed(1)} | ${(100 * r.needed).toFixed(1)}% | ${r.openerRangePct?.toFixed(1) ?? '–'}% | ${r.callerRangesPct.map((x) => x.toFixed(1) + '%').join(', ') || '–'} | ${pc(r.freqs.fold)} / ${pc(r.freqs.call)} / ${pc(r.freqs.raise)} / ${pc(r.freqs.allin)} | ${r.raiseToBB ?? '–'} | ${r.source} | ${r.sizeNote ? 'yes' : ''} | ${r.code ? `[${r.code}] ` : ''}${r.rule.slice(0, 150).replace(/\|/g, '/')} |`);
   }
   return out.join('\n') + '\n';
 }
@@ -117,9 +122,9 @@ export const BASE: Record<string, SweepSpot> = {
   '33': { players: 5, hero: '3c3s', heroPos: 'SB', openerPos: 'HJ', openBB: 3, callers: ['CO'], stackBB: 101.5 },
 };
 
-export function sweeps(which: string | null): { title: string; rows: SweepRow[]; vary: (r: SweepRow) => string }[] {
+export function sweeps(which: string | null, corrections: PreflopCorrections = {}): { title: string; rows: SweepRow[]; vary: (r: SweepRow) => string }[] {
   const out: { title: string; rows: SweepRow[]; vary: (r: SweepRow) => string }[] = [];
-  const add = (key: string, title: string, spots: SweepSpot[], vary: (r: SweepRow) => string) => { if (!which || which === key) out.push({ title, rows: spots.map(sweepRow), vary }); };
+  const add = (key: string, title: string, spots: SweepSpot[], vary: (r: SweepRow) => string) => { if (!which || which === key) out.push({ title, rows: spots.map((sp) => sweepRow(sp, corrections)), vary }); };
   for (const [k, b] of Object.entries(BASE)) {
     add(k, `${handClass(card(b.hero.slice(0, 2)), card(b.hero.slice(2, 4)))} ${b.heroPos} vs ${b.openerPos} open${b.callers.length ? ` + ${b.callers.join(', ')} call` : ''}, ${b.players} dealt in, ${b.stackBB}bb: open size`, SIZES.map((s) => ({ ...b, openBB: s })), (r) => `open ${r.spot.openBB}bb`);
   }
@@ -148,7 +153,7 @@ export function sweeps(which: string | null): { title: string; rows: SweepRow[];
 function main() {
   const i = process.argv.indexOf('--sweep');
   const which = i >= 0 ? process.argv[i + 1] : null;
-  const res = sweeps(which);
+  const res = sweeps(which, process.argv.includes('--candidate') ? { contextual: true } : {});
   for (const s of res) console.log(mdTable(s.title, s.rows, s.vary));
   const j = process.argv.indexOf('--json');
   if (j >= 0) fs.writeFileSync(process.argv[j + 1], JSON.stringify(res.map((s) => ({ title: s.title, rows: s.rows })), null, 1));

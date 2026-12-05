@@ -10,7 +10,7 @@ import { CardId } from '../cards';
 import { HandState, Street, STREETS } from '../table/engine';
 import { PlayerProfile, tendencies } from '../opponents/profile';
 import { BetRole, BoardFeatures, computeFeatures, actionLikelihood, NEUTRAL, ObservedKind, Tendencies } from '../ranges/postflop-model';
-import { opponentPreflopRange } from '../ranges/preflop-model';
+import { opponentPreflopRange, PreflopRangeOptions } from '../ranges/preflop-model';
 import { actionLikelihood2, mixRanges, strengthTable } from '../ranges/range-model';
 import { describeRange, multiplyInto, Range, rangeTotal, removeDead } from '../ranges/range';
 import { defaultLibrary } from './library/builtin';
@@ -127,6 +127,8 @@ export function buildTable(
   legacy = false,
   /** The strategy library for preflop ranges (default: the built-in library with registration precedence, as since 0.6.0). */
   library?: StrategyLibrary,
+  /** Phase 3.2B candidate options of the preflop range estimate (default: none, the shipped behaviour). */
+  rangeOpts: PreflopRangeOptions = {},
 ): TableModel {
   const out: VillainModel[] = [];
   const hero = h.seats.find((s) => s.seat === heroSeat)!;
@@ -136,7 +138,7 @@ export function buildTable(
   const live = h.seats.filter((s) => s.dealtIn && !s.folded);
   const pre = new Map(live.map((s) => {
     const tend = s.seat === heroSeat ? NEUTRAL : tendencies(profiles.get(s.playerId), exploitWeight);
-    return [s.seat, { tend, est: opponentPreflopRange(h, s.seat, tend, lib) }] as const;
+    return [s.seat, { tend, est: opponentPreflopRange(h, s.seat, tend, lib, rangeOpts) }] as const;
   }));
   const postflop = h.board.length >= 3 && !legacy;
   const mixFor = (seat: number): Range | null => (postflop ? mixRanges(live.filter((s) => s.seat !== seat).map((s) => removeDead(pre.get(s.seat)!.est.range, h.board))) : null);

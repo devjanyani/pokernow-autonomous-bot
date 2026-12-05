@@ -42,7 +42,7 @@ const BB = 100;
  * Opponent sizing profile. 'std': each program's own sizes. 'big': the program's preflop raises are resized to a
  * 4bb open (+1bb per limper) and 4.5x re-raises, to test the bot against open and 3-bet sizes its charts do not assume.
  */
-export type SizeProfile = 'std' | 'big';
+export type SizeProfile = 'std' | 'big' | 'huge';
 
 function resized(inner: Policy, profile: SizeProfile): Policy {
   if (profile === 'std') return inner;
@@ -55,7 +55,10 @@ function resized(inner: Policy, profile: SizeProfile): Policy {
       const la = legalActions(v.h, v.seat)!;
       const raises = v.h.raisesThisStreet;
       const limpers = v.h.events.filter((e) => e.street === 'preflop' && e.kind === 'call').length;
-      const want = raises === 0 ? (4 + limpers) * v.h.bigBlind : v.h.currentBet * 4.5;
+      // 'huge' (Phase 3.2B): first raises to 5, 7 or 10bb (+1bb per limper), drawn per decision, the range unchanged
+      // (the "large opens are just loose opens" world); re-raises 4.5x as 'big'.
+      const openBB = profile === 'huge' ? [5, 7, 10][Math.floor(v.rng.next() * 3)] : 4;
+      const want = raises === 0 ? (openBB + limpers) * v.h.bigBlind : v.h.currentBet * 4.5;
       if ((a.to ?? 0) >= la.maxRaiseTo) return a; // keep all-ins
       return { kind: a.kind, to: Math.min(la.maxRaiseTo, Math.max(la.minRaiseTo, Math.round(want))) };
     },
@@ -94,12 +97,32 @@ export function cells31c(): Cell[] {
   for (const st of [40, 100]) out.push({ id: `nine-self-${st}`, field: Array(8).fill('bot-v2'), stackBB: st, sizes: 'std' });
   return out;
 }
+/**
+ * Phase 3.2B cells (appended after cells() and cells31c(), so earlier cell indices are unchanged): heads-up tight and
+ * loose, six and nine handed with standard and 'huge' opens, the punisher pools, and version 2 self-play.
+ */
+export function cells32b(): Cell[] {
+  const six = ['value-punisher', 'value-punisher', 'pot-odds-caller', 'value-punisher', 'value-punisher'];
+  const nine = ['value-punisher', 'value-punisher', 'pot-odds-caller', 'value-punisher', 'value-punisher', 'value-punisher', 'trapper', 'value-punisher'];
+  return [
+    { id: 'b-hu-nit-100', field: ['nit'], stackBB: 100, sizes: 'std' },
+    { id: 'b-hu-caller-100', field: ['pot-odds-caller'], stackBB: 100, sizes: 'std' },
+    { id: 'b-six-100-std', field: [...SIX_POOL], stackBB: 100, sizes: 'std' },
+    { id: 'b-six-100-huge', field: [...SIX_POOL], stackBB: 100, sizes: 'huge' },
+    { id: 'b-nine-100-std', field: [...NINE_POOL], stackBB: 100, sizes: 'std' },
+    { id: 'b-nine-100-huge', field: [...NINE_POOL], stackBB: 100, sizes: 'huge' },
+    { id: 'b-six-punish-100', field: [...six], stackBB: 100, sizes: 'std' },
+    { id: 'b-nine-punish-100-huge', field: [...nine], stackBB: 100, sizes: 'huge' },
+    { id: 'b-six-self-100', field: Array(5).fill('bot-v2'), stackBB: 100, sizes: 'std' },
+    { id: 'b-nine-self-100-huge', field: Array(8).fill('bot-v2'), stackBB: 100, sizes: 'huge' },
+  ];
+}
 let selfSeed = 0;
 const opponent = (k: string): Policy => k === 'bot-v2' ? botPolicy({ engine: 'v2', seed: 500 + (selfSeed++ % 8), samples: 150, name: 'bot-v2' }) : (INDEPENDENT_FACTORIES[k] ?? PUNISHER_FACTORIES[k])();
 
 // ---------- engines ----------
 
-export type EngineId = 'v2' | 'v2c' | 'v2-prec' | 'v2-opener' | 'v2-sizes' | 'v3pr' | 'v2-price' | 'neg-loose-call' | 'neg-limp-call' | 'neg-nit' | 'neg-random' | 'neg-fold';
+export type EngineId = 'v2' | 'v2c' | 'v2-prec' | 'v2-opener' | 'v2-sizes' | 'v3pr' | 'v2-price' | 'v2-ctx' | 'neg-loose-call' | 'neg-call-any' | 'neg-limp-call' | 'neg-nit' | 'neg-random' | 'neg-fold';
 
 const loadJson = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
@@ -111,6 +134,7 @@ function agentOpts(e: EngineId, samples: number): AgentOptions & { samples: numb
     case 'v2-opener': return { ...base, preflopCorrections: { consistentOpener: true } };
     case 'v2-sizes': return { ...base, preflopCorrections: { chartSizes: true } };
     case 'v2-price': return { ...base, preflopCorrections: { priceAware: true } };
+    case 'v2-ctx': return { ...base, preflopCorrections: { contextual: true } };
     case 'v3pr': return { ...base, engine: 'v3', v3Sensitivity: false, v3Population: loadJson('src/bot/strategy/v3/population-calibration.json'), v3RiverRange: loadJson('src/bot/strategy/v3/river-range-calibration.json') };
     default: return base;
   }
@@ -147,7 +171,7 @@ const PRICE_BLIND = (b: string) => (b.startsWith('heuristic: vs ') && b.includes
 function measured(e: EngineId, samples: number, stats: HeroStats): Policy {
   const bot: BotPolicy = botPolicy(agentOpts(e, samples));
   bot.keepDecisions = false;
-  const neg = e.startsWith('neg-') && e !== 'neg-loose-call';
+  const neg = e.startsWith('neg-') && e !== 'neg-loose-call' && e !== 'neg-call-any';
   return {
     name: e,
     observe: (h, reveals) => bot.observe!(h, reveals),
@@ -163,6 +187,9 @@ function measured(e: EngineId, samples: number, stats: HeroStats): Policy {
           stats.bySource[d.preflop?.source ?? 'none'] = (stats.bySource[d.preflop?.source ?? 'none'] ?? 0) + 1;
           if (d.basis.some((b) => b.startsWith('safety:'))) stats.safety++;
           out = { kind: d.action, to: d.to };
+          // Phase 3.2B negative control: version 2, except that every preflop fold facing a raise becomes a call when the
+          // call costs at most 20bb (whatever the cards and the price).
+          if (e === 'neg-call-any' && d.action === 'fold' && v.la.canCall && v.la.callAmount <= 20 * v.h.bigBlind) { out = { kind: 'call' }; stats.changed++; }
           if (d.basis.some(PRICE_BLIND)) {
             stats.priceBlind++;
             if (d.basis.some((b) => b.includes('the fold share is called instead'))) stats.changed++;
@@ -250,6 +277,7 @@ export async function runCell(c: Cell, e: EngineId, deals: number, seed: number,
     },
   });
   stats.illegal = res.illegal.filter((x) => x.policy === e).length;
+  if (stats.illegal) console.error(`${c.id} ${e}: illegal or thrown: ${res.illegal.filter((x) => x.policy === e).map((x) => x.code).join(' | ')}`);
   const hash = createHash('sha256').update(JSON.stringify(perDeal)).digest('hex').slice(0, 16);
   return { cell: c.id, engine: e, seed, deals: perDeal.length, result: bb100(perDeal), raked: bb100(perDealRaked), perDeal, perDealRaked, stats, hash };
 }
@@ -264,6 +292,9 @@ const SUITES: Record<string, { engines: EngineId[]; cells: (all: Cell[]) => Cell
   // Phase 3.1c: the price check against v2 and the loose-calling negative control, on the ring pools and the
   // punisher pools. Development seeds 33000 + cell index; held-out 34000 + cell index (reports/V4_PREREGISTERED_SEEDS.md).
   c31: { engines: ['v2', 'v2-price', 'neg-loose-call'], cells: (all) => all.filter((c) => /^(six|nine)-(40|100|200)-(std|big)$/.test(c.id) || /-(punish|self)-/.test(c.id)) },
+  // Phase 3.2B: the contextual candidate against v2, with two negative controls (validity gate). Development seeds
+  // 36000 + cell index, held-out 37000 + cell index (reports/V4_PREREGISTERED_SEEDS.md).
+  b32: { engines: ['v2', 'v2-ctx', 'neg-loose-call', 'neg-call-any'], cells: (all) => all.filter((c) => c.id.startsWith('b-')) },
 };
 
 const fmt = (r: { bb100: number; ci95: number }) => `${r.bb100 >= 0 ? '+' : ''}${r.bb100.toFixed(1)} ± ${r.ci95.toFixed(1)}`;
@@ -334,7 +365,7 @@ async function main(): Promise<void> {
   const cfg = SUITES[suite];
   if (!cfg) throw new Error(`unknown suite ${suite}`);
   const deals = argN('deals', 1000), samples = argN('samples', 150), seedBase = argN('seed-base', 32000);
-  const all = [...cells(), ...cells31c()];
+  const all = [...cells(), ...cells31c(), ...cells32b()];
   const only = argS('cells', '');
   const list = cfg.cells(all).filter((c) => !only || only.split(',').includes(c.id));
   const engines = argS('engines', '') ? argS('engines', '').split(',') as EngineId[] : cfg.engines;

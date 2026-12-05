@@ -179,6 +179,35 @@ Findings that change this roadmap:
 Size buckets, a 17-40bb stack bucket and the missing squeeze / cold-4-bet data follow. They need population data on
 large opens, or licensed or project-run data. The §2 table below still describes the data work.
 
+#### 1.3.4 Phase 3.2B (2026-12-05): raise-size-aware candidate implemented, evaluated, not promoted
+
+[reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md](../../reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md).
+
+- **Implemented** behind `PreflopCorrections.contextual` (off):
+  - 3.2A plan steps 1-3: price gate, smooth widening, heads-up-chart bound;
+  - chart applicability by open size (≤ 3.5bb);
+  - entering-range continuations (after an isolation raise, a limp, a flat call, a larger open);
+  - a 17-40bb re-jam bound;
+  - large-open hypotheses in the gate.
+- **Not done:** documented precedence (kept separate, one cause per change), Greenline quarantine (no source), and
+  the population-calibrated pool.
+- **Evaluation:** the validity gate was run as designed and failed on the value-punisher pools: a call-anything
+  control gained there. Only self-play is a valid judge, and on it the candidate is level (+10.4 ± 24.7 bb/100,
+  inconclusive). Not promoted; held-out seeds unused.
+
+**Next (Phase 3.2C or 3.3, on instruction), in order:**
+1. **Evaluation first.**
+   - Build the population-calibrated opponent pool (3.2A §7.2 item 2), with 5-10bb opens taken from the recorded size
+     distribution and both range hypotheses.
+   - Admit it only if it passes the negative-control gate.
+   - Raise self-play power: more deals, or add cross-play with v3, so a ±10 bb/100 question can be answered.
+2. **Measure what large opens contain** from showdowns in recorded bundles and any licensed population data. This
+   replaces the 50/50 prior.
+3. **Re-evaluate the same frozen `contextual` candidate** on that evaluation, with fresh development seeds and, only
+   if it passes, the reserved held-out seeds 37036-37045.
+4. Documented precedence and the Greenline page-9 / ISO quarantine as separate flags.
+5. Medium-stack (17-40bb) ranges, squeeze / vs-squeeze / cold-4-bet data, and full-ring early seats.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |

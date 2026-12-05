@@ -1,8 +1,43 @@
 # Development session log
 
+2026-12-04/05: Phase 3.2B, raise-size-aware preflop candidate, from `c3f4a8c` (0.9.3; candidate not promoted).
+
+## Current state (checkpoint, Phase 3.2B)
+
+- **Report:** `reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md`; benchmark tables `reports/PHASE_3_2B_BENCHMARK.md`.
+- **Code:**
+  - `PreflopCorrections.contextual` (off by default) in `src/bot/strategy/preflop.ts`;
+  - helpers in `src/bot/strategy/preflop-contextual.ts` (`priceGate`, `enteringRange`, `rankInRange`);
+  - additive context fields in `preflop-context.ts`;
+  - `scaleRangeSmooth` / `narrowRangeTo` in `ranges/preflop-model.ts`, passed through `buildTable` (`rangeOpts`).
+  - The reason code is in `decision.preflop.rule`, set only when the candidate decides.
+- **Evaluation:** `sim/bot/v4-bench.ts --suite b32`, then `sim/bot/b32-report.ts`, which applies the pre-registered
+  rule mechanically.
+  - Development seeds 36036-36045 are used.
+  - Held-out seeds 37036-37045 are unused (development gates failed).
+- **Outcome:**
+  - Gate 1 failed: `neg-call-any` was rewarded on the value-punisher pool.
+  - Gate 2 failed: on the self-play cells the candidate was +10.4 ± 24.7, a lower bound below −10.
+  - Gate 4 failed: 2 thrown decisions, now fixed.
+  - The candidate is not promoted.
+- **Lessons:**
+  - The value-punisher pools still reward loose calling. Version 2 self-play is the only pool here that punishes it.
+    Judge any preflop calling change there, or on a pool that first passes the negative-control gate.
+  - A fold-leaning change loses against passive pools, by design. Whether real large-open tables are like them is
+    the open question (what 5-10bb opens contain).
+  - Derived sizes need a floor. "Open minus 1bb per limper" reached 0 after a small raise over four limpers.
+  - A heredoc containing many backticks breaks the Bash tool here. Write patch scripts to the scratchpad with the
+    file tool instead.
+
+## To resume
+
+Only on instruction. Candidates for Phase 3.2C / 3.3 are listed in the report §7 and the roadmap §1.3.4.
+
+---
+
 2026-12-04: Phase 3.2A, preflop range architecture, coverage and raise-size audit, from `f3fca23` (audit only; 0.9.3).
 
-## Current state (checkpoint, Phase 3.2A)
+## Checkpoint (Phase 3.2A)
 
 - **Report:** `reports/PHASE_3_2A_PREFLOP_RANGE_AUDIT.md`. No production code changed.
 - **Input:** `debug_bundles/poker-bot-debug-2026-11-29T06-22-38-767Z.json` (git-ignored). Hands 10, 22, 26 and 32 are
@@ -23,10 +58,7 @@
   - The decision basis in a bundle contains real player names; quote it only through the anonymised fixture.
   - Live opens are large (median 5-8bb); the charts and the opponent model assume 2.5-3bb.
 
-## To resume
-
-Only on instruction: Phase 3.2B (report §8; proposed steps 1-3 plus the documented-precedence switch and the pool
-validity gate).
+(Phase 3.2B followed; see above.)
 
 ---
 

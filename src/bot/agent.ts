@@ -179,7 +179,7 @@ export class BotAgent {
     const counts = tableCounts(h, heroSeat);
     const mode: Decision['mode'] = counts.headsUpTable ? 'heads-up-table' : counts.opponentsContesting <= 1 ? 'heads-up-pot' : 'multiway';
     const legacy = (h.street === 'preflop' ? this.preflopEngine : this.postflopEngine) === 'v1';
-    const { villains, heroPerceived } = buildTable(h, heroSeat, heroCards, this.profiles, this.exploitWeight, this.cache, legacy, this.library);
+    const { villains, heroPerceived } = buildTable(h, heroSeat, heroCards, this.profiles, this.exploitWeight, this.cache, legacy, this.library, { smoothScale: !legacy && this.corrections.contextual === true });
     const rng = new Rng(hashSeed(this.seed, hashString(h.handId), h.events.length, heroSeat));
     const spot = analyseSpot(h, heroSeat, heroCards);
     return { la, counts, mode, villains, heroPerceived, rng, spot, legacy };
@@ -261,7 +261,7 @@ export class BotAgent {
       equity: r.equity, basis: r.basis, adjustments: r.adjustments, evGap: r.evGap, evGapSe: r.evGapSe,
       samples: r.equity?.samples ?? 0, provisional: false,
     }, t0);
-    d.preflop = { situation: r.coverage.situation, source: r.coverage.source, context: r.coverage.context };
+    d.preflop = { situation: r.coverage.situation, source: r.coverage.source, context: r.coverage.context, ...(r.coverage.rule ? { rule: r.coverage.rule } : {}) };
     return d;
   }
 
