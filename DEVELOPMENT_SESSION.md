@@ -1,5 +1,30 @@
 # Development session log
 
+2026-12-05: Phase 3.2C, preflop evaluator validation, from `a9a6b4a` (tooling only; 0.9.3).
+
+## Current state (checkpoint, Phase 3.2C)
+
+- **Report:** `reports/PHASE_3_2C_EVALUATOR_VALIDATION.md`; generated tables in `reports/PHASE_3_2C_DIAGNOSTICS.md`.
+- **Tools:**
+  - `sim/bot/evaluator-diag.ts` (paired mechanism decomposition, family profiles, traces);
+  - `sim/bot/c32-report.ts` (validity rule);
+  - `sim/bot/live-tendencies.ts` (recorded-bundle aggregates, no identities).
+- **Harness:** `opponentFor` (self-play seeded by slot), exported `rakedNet` (uncalled bet not raked), the
+  `neg-call-raise` control, the `c32` suite, and `CellHooks` on `runCell`.
+- **Verdict:** the evaluator cannot judge preflop calling changes; no cell passed the pre-registered validity rule.
+- **Lessons:**
+  - Check what a control actually changes, not what it is called: `neg-call-any` was mostly a limp-any-two control.
+  - Opponents that rate hands against random holdings pay off postflop and reward loose entry. A "punisher" needs a
+    continuing range that depends on the line.
+  - A single seed's validity result is not enough: self-play swung from −275 to +45.
+  - Module-level counters in benchmark factories break pairing. Seed by slot.
+
+## To resume
+
+Only on instruction: Phase 3.2D (report §8; power first).
+
+---
+
 2026-12-04/05: Phase 3.2B, raise-size-aware preflop candidate, from `c3f4a8c` (0.9.3; candidate not promoted).
 
 ## Current state (checkpoint, Phase 3.2B)
@@ -29,9 +54,7 @@
   - A heredoc containing many backticks breaks the Bash tool here. Write patch scripts to the scratchpad with the
     file tool instead.
 
-## To resume
-
-Only on instruction. Candidates for Phase 3.2C / 3.3 are listed in the report §7 and the roadmap §1.3.4.
+(Phase 3.2C followed; see above.)
 
 ---
 

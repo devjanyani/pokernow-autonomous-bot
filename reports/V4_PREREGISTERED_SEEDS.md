@@ -89,3 +89,34 @@ Decision rule, fixed before any of these runs:
 - Gate 4 failed: 2 thrown decisions, since fixed.
 
 The candidate is not promoted; see `reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md` §6.
+
+## Phase 3.2C (written 2026-12-05, before the validity check ran)
+
+Evaluator validation, not a candidate comparison: nothing is promoted on these seeds. Suite `c32` in
+`sim/bot/v4-bench.ts`: cells `b-six-100-std`, `b-six-punish-100`, `b-six-self-100` (indices 38, 42, 44); engines `v2`,
+`v2-ctx` (frozen), `neg-call-any` (3.2B control, unchanged), `neg-call-raise` (new: calls any raise up to 20bb, never
+limps), `neg-nit` (tight control); 1,000 deals per cell; 150 postflop samples. Self-play opponents seeded by slot (3.2C
+fix).
+
+| Use | Seeds | Status |
+|---|---|---|
+| Diagnostic reproduction of the 3.2B result (`sim/bot/evaluator-diag.ts`, v2 and `neg-call-any`, 2,000 deals) | 36042 (`b-six-punish-100`), 36044 (`b-six-self-100`) | used (3.2B development seeds, re-used on purpose to reproduce) |
+| **Validity check** (`--suite c32 --seed-base 38000`) | 38038, 38042, 38044 | to be run once |
+| Held-out | 37000 + cell index | still unused; not touched in 3.2C |
+
+Validity rule, fixed before the run. A cell is **valid for judging a preflop calling change** only if, on that cell:
+1. `neg-call-raise − v2` has its 95% upper bound below 0 (calling any raise with any two cards is detectably punished);
+2. `neg-nit − v2` has its 95% upper bound below 0 (over-folding is detectably punished as well: the evaluator must
+   tell bad play from good in both directions);
+3. `v2` makes no illegal or thrown decision.
+
+`neg-call-any − v2` is reported but is not a gate: it also open-limps any two cards, which some weak pools can
+legitimately reward. `v2-ctx − v2` is reported for information only and decides nothing.
+
+**Outcome (recorded after the run, 2026-12-05):**
+- Seeds 38038, 38042 and 38044 are used.
+- No cell is valid:
+  - `neg-call-raise − v2` was not significantly negative on any cell;
+  - `neg-nit − v2` was significantly negative only on `b-six-100-std`;
+  - v2 made no illegal decisions.
+- See `reports/PHASE_3_2C_EVALUATOR_VALIDATION.md` §4.

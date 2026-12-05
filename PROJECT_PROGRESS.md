@@ -4,7 +4,35 @@ Last updated: 2026-12-05. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-12-05, Phase 3.2B: raise-size-aware preflop candidate; implemented, evaluated, NOT promoted)
+## Checkpoint (2026-12-05, Phase 3.2C: preflop evaluator validation; tooling only, evaluator NOT ready)
+
+- **Report:** [reports/PHASE_3_2C_EVALUATOR_VALIDATION.md](reports/PHASE_3_2C_EVALUATOR_VALIDATION.md); generated tables in
+  [reports/PHASE_3_2C_DIAGNOSTICS.md](reports/PHASE_3_2C_DIAGNOSTICS.md).
+- **No strategy or extension change.** Version 0.9.3; `contextual` and `priceAware` off.
+- **Accounting:**
+  - The engine is sound: conservation, side pots, blinds, rotation, the fold-vs-call increment and the CI formula are
+    all checked.
+  - Two harness defects fixed in `sim/bot/v4-bench.ts`:
+    - self-play opponents were seeded from a process-wide counter, so they were unpaired and depended on run order;
+      now seeded by slot;
+    - the rake base included the uncalled bet.
+- **Why `neg-call-any` won against the punisher pool** (reproduced exactly, +136.6 ± 94.5):
+  - 68% of its changes were open-limps, which nobody punishes;
+  - after the flop it won +2.5bb per hand beyond its equity, because the value-punisher judges strength against random
+    hands. It folds 23.5% to bets and goes to showdown 63.5% of the time, so it pays off.
+  - This is an opponent-design property, not a coding error: the opponents match their specifications (10 tests).
+- **Validity check** (seeds 38038/38042/38044, 1,000 deals): **no cell is valid.**
+  - The new `neg-call-raise` control was not punished anywhere.
+  - The tight control was punished only on the independent pool.
+  - Self-play is too noisy: the control was −275 ± 131 on one seed and +45 ± 179 on another.
+- **Recorded sessions:** 134 complete hands, aggregates only.
+  - Opponents were loose-passive: 52% VPIP, 30% open-limp, 50% showdown.
+  - Opens were mostly 5-12bb.
+  - The 15 shown large opens had a median at the top 9% of hands.
+- **Next (3.2D, on instruction):** first power (duplicate deals, more deals) until a self-play cell passes the validity
+  rule on two seed ranges; then one range-aware punisher; only then re-test the frozen candidate.
+
+## Previous checkpoint (2026-12-05, Phase 3.2B: raise-size-aware preflop candidate; implemented, evaluated, NOT promoted)
 
 - **Report:** [reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md](reports/PHASE_3_2B_PREFLOP_IMPLEMENTATION.md); tables in
   [reports/PHASE_3_2B_BENCHMARK.md](reports/PHASE_3_2B_BENCHMARK.md).

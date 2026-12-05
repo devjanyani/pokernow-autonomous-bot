@@ -28,7 +28,7 @@ import { botPolicy, BotPolicy } from '../../src/bot/sim/policies';
 import { INDEPENDENT_FACTORIES, PUNISHER_FACTORIES } from '../../src/bot/sim/independent';
 import { bb100, Bb100, HandResult, pairedDiff, playSession, Policy, PolicyView } from '../../src/bot/sim/table';
 import { classifyPreflop } from '../../src/bot/strategy/preflop-context';
-import { legalActions, potTotal } from '../../src/bot/table/engine';
+import { legalActions, potBreakdown, potTotal } from '../../src/bot/table/engine';
 
 const argS = (f: string, d: string) => { const i = process.argv.indexOf(`--${f}`); return i >= 0 ? process.argv[i + 1] : d; };
 const argN = (f: string, d: number) => Number(argS(f, String(d)));
@@ -117,12 +117,17 @@ export function cells32b(): Cell[] {
     { id: 'b-nine-self-100-huge', field: Array(8).fill('bot-v2'), stackBB: 100, sizes: 'huge' },
   ];
 }
-let selfSeed = 0;
-const opponent = (k: string): Policy => k === 'bot-v2' ? botPolicy({ engine: 'v2', seed: 500 + (selfSeed++ % 8), samples: 150, name: 'bot-v2' }) : (INDEPENDENT_FACTORIES[k] ?? PUNISHER_FACTORIES[k])();
+/**
+ * The opponent program for field slot `slot` (0-based). Version 2 self-play opponents are seeded by slot (Phase 3.2C).
+ * Before 3.2C they took 500 + (k mod 8) from a module counter k that counted every opponent ever built in the process,
+ * so the same cell met differently seeded opponents depending on which engines and cells had run before it: two
+ * engines on a "paired" self-play cell were not paired, and a cell's result depended on the run order.
+ */
+export const opponentFor = (k: string, slot: number): Policy => k === 'bot-v2' ? botPolicy({ engine: 'v2', seed: 500 + (slot % 8), samples: 150, name: 'bot-v2' }) : (INDEPENDENT_FACTORIES[k] ?? PUNISHER_FACTORIES[k])();
 
 // ---------- engines ----------
 
-export type EngineId = 'v2' | 'v2c' | 'v2-prec' | 'v2-opener' | 'v2-sizes' | 'v3pr' | 'v2-price' | 'v2-ctx' | 'neg-loose-call' | 'neg-call-any' | 'neg-limp-call' | 'neg-nit' | 'neg-random' | 'neg-fold';
+export type EngineId = 'v2' | 'v2c' | 'v2-prec' | 'v2-opener' | 'v2-sizes' | 'v3pr' | 'v2-price' | 'v2-ctx' | 'neg-loose-call' | 'neg-call-any' | 'neg-call-raise' | 'neg-limp-call' | 'neg-nit' | 'neg-random' | 'neg-fold';
 
 const loadJson = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
@@ -168,10 +173,10 @@ const PRICE_BLIND = (b: string) => (b.startsWith('heuristic: vs ') && b.includes
  * ~3% (raises them) and folds the rest; 'neg-random' takes a uniformly random legal preflop action; 'neg-fold' folds
  * every hand preflop (checks when free).
  */
-function measured(e: EngineId, samples: number, stats: HeroStats): Policy {
+function measured(e: EngineId, samples: number, stats: HeroStats, hooks: CellHooks = {}): Policy {
   const bot: BotPolicy = botPolicy(agentOpts(e, samples));
   bot.keepDecisions = false;
-  const neg = e.startsWith('neg-') && e !== 'neg-loose-call' && e !== 'neg-call-any';
+  const neg = e.startsWith('neg-') && e !== 'neg-loose-call' && e !== 'neg-call-any' && e !== 'neg-call-raise';
   return {
     name: e,
     observe: (h, reveals) => bot.observe!(h, reveals),
@@ -187,13 +192,19 @@ function measured(e: EngineId, samples: number, stats: HeroStats): Policy {
           stats.bySource[d.preflop?.source ?? 'none'] = (stats.bySource[d.preflop?.source ?? 'none'] ?? 0) + 1;
           if (d.basis.some((b) => b.startsWith('safety:'))) stats.safety++;
           out = { kind: d.action, to: d.to };
-          // Phase 3.2B negative control: version 2, except that every preflop fold facing a raise becomes a call when the
-          // call costs at most 20bb (whatever the cards and the price).
-          if (e === 'neg-call-any' && d.action === 'fold' && v.la.canCall && v.la.callAmount <= 20 * v.h.bigBlind) { out = { kind: 'call' }; stats.changed++; }
+          // Phase 3.2B negative control: version 2, except that every preflop fold becomes a call when the call costs at
+          // most 20bb (whatever the cards and the price). Phase 3.2C found that this includes unopened pots (a 1bb
+          // "call" is an open-limp, a 0.5bb one a small-blind completion): about two thirds of its changed decisions
+          // were limps, not calls of a raise, although 3.2B described it as "facing a raise". Kept unchanged (frozen)
+          // so the 3.2B result stays reproducible; 'neg-call-raise' is the control 3.2B described.
+          if (e === 'neg-call-any' && d.action === 'fold' && v.la.canCall && v.la.callAmount <= 20 * v.h.bigBlind) { out = { kind: 'call' }; stats.changed++; hooks.onChange?.(v.h.handId, 'fold', 'call'); }
+          // Phase 3.2C negative control: version 2, except that every preflop fold FACING A RAISE becomes a call when the
+          // call costs at most 20bb. Unopened and limped pots are untouched.
+          if (e === 'neg-call-raise' && d.action === 'fold' && v.la.canCall && v.h.raisesThisStreet >= 1 && v.la.callAmount <= 20 * v.h.bigBlind) { out = { kind: 'call' }; stats.changed++; hooks.onChange?.(v.h.handId, 'fold', 'call'); }
           if (d.basis.some(PRICE_BLIND)) {
             stats.priceBlind++;
             if (d.basis.some((b) => b.includes('the fold share is called instead'))) stats.changed++;
-            if (e === 'neg-loose-call' && d.action === 'fold' && v.la.canCall) { out = { kind: 'call' }; stats.changed++; }
+            if (e === 'neg-loose-call' && d.action === 'fold' && v.la.canCall) { out = { kind: 'call' }; stats.changed++; hooks.onChange?.(v.h.handId, 'fold', 'call'); }
           }
         }
         stats.preflop++;
@@ -240,11 +251,15 @@ function negativeAction(e: EngineId, v: PolicyView): { kind: 'fold' | 'check' | 
 export interface Rake { pct: number; capBB: number }
 export const RAKE: Rake = { pct: 0.05, capBB: 3 };
 
-/** Hero's net after a post-hoc rake: no flop, no drop; the rake is charged to the winners in proportion to their winnings. */
-function rakedNet(r: HandResult, heroSeat: number, rake: Rake): number {
+/**
+ * Hero's net after a post-hoc rake: no flop, no drop; the rake is charged to the winners in proportion to their
+ * winnings. The rake base is the pot actually contested: an uncalled bet returned to its owner is not raked (before
+ * Phase 3.2C it was, which over-charged the winner of every pot that ended with an uncalled bet, up to the cap).
+ */
+export function rakedNet(r: HandResult, heroSeat: number, rake: Rake): number {
   const net = r.nets.get(heroSeat) ?? 0;
   if (r.h.board.length < 3) return net;
-  const pot = potTotal(r.h);
+  const pot = potTotal(r.h) - (potBreakdown(r.h).uncalled?.amount ?? 0);
   const take = Math.min(rake.capBB * r.h.bigBlind, rake.pct * pot);
   let won = 0;
   for (const v of r.nets.values()) if (v > 0) won += v;
@@ -259,10 +274,16 @@ export interface CellResult {
   stats: HeroStats; hash: string;
 }
 
-export async function runCell(c: Cell, e: EngineId, deals: number, seed: number, samples: number): Promise<CellResult> {
+/** Optional diagnostics (Phase 3.2C, sim/bot/evaluator-diag.ts): every completed hand, and every preflop decision a control changed. */
+export interface CellHooks {
+  onHand?: (r: HandResult, heroSeat: number) => void;
+  onChange?: (handId: string, from: string, to: string) => void;
+}
+
+export async function runCell(c: Cell, e: EngineId, deals: number, seed: number, samples: number, hooks: CellHooks = {}): Promise<CellResult> {
   const stats = newStats();
-  const hero = measured(e, samples, stats);
-  const players = [{ playerId: HERO, policy: hero }, ...c.field.map((k, i) => ({ playerId: `${k}-${i}`, policy: resized(opponent(k), c.sizes) }))];
+  const hero = measured(e, samples, stats, hooks);
+  const players = [{ playerId: HERO, policy: hero }, ...c.field.map((k, i) => ({ playerId: `${k}-${i}`, policy: resized(opponentFor(k, i), c.sizes) }))];
   const perDeal: number[] = [], perDealRaked: number[] = [];
   const res = await playSession({
     players, hands: deals, seed, smallBlind: BB / 2, bigBlind: BB, startStack: c.stackBB * BB, mode: 'cash',
@@ -270,6 +291,7 @@ export async function runCell(c: Cell, e: EngineId, deals: number, seed: number,
       const hs = r.h.seats.find((s) => s.playerId === HERO)!;
       perDeal.push((r.nets.get(hs.seat) ?? 0) / BB);
       perDealRaked.push(rakedNet(r, hs.seat, RAKE) / BB);
+      hooks.onHand?.(r, hs.seat);
       if (hs.dealtIn) {
         const pre = r.h.events.filter((x) => x.street === 'preflop' && x.seat === hs.seat && !x.kind.startsWith('post'));
         if (pre.some((x) => x.kind !== 'check')) { stats.vpip.d++; if (pre.some((x) => x.kind === 'call' || x.kind === 'raise')) stats.vpip.n++; }
@@ -295,6 +317,10 @@ const SUITES: Record<string, { engines: EngineId[]; cells: (all: Cell[]) => Cell
   // Phase 3.2B: the contextual candidate against v2, with two negative controls (validity gate). Development seeds
   // 36000 + cell index, held-out 37000 + cell index (reports/V4_PREREGISTERED_SEEDS.md).
   b32: { engines: ['v2', 'v2-ctx', 'neg-loose-call', 'neg-call-any'], cells: (all) => all.filter((c) => c.id.startsWith('b-')) },
+  // Phase 3.2C evaluator-validity check (reports/PHASE_3_2C_EVALUATOR_VALIDATION.md): three 3.2B cells, the baseline,
+  // the frozen candidate, the loose controls split into "limp or call anything" and "call any raise", and the tight
+  // control. Development seeds 38000 + cell index, 1,000 deals (reports/V4_PREREGISTERED_SEEDS.md).
+  c32: { engines: ['v2', 'v2-ctx', 'neg-call-any', 'neg-call-raise', 'neg-nit'], cells: (all) => all.filter((c) => ['b-six-100-std', 'b-six-punish-100', 'b-six-self-100'].includes(c.id)) },
 };
 
 const fmt = (r: { bb100: number; ci95: number }) => `${r.bb100 >= 0 ? '+' : ''}${r.bb100.toFixed(1)} ± ${r.ci95.toFixed(1)}`;

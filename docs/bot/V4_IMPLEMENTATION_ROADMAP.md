@@ -208,6 +208,25 @@ large opens, or licensed or project-run data. The §2 table below still describe
 4. Documented precedence and the Greenline page-9 / ISO quarantine as separate flags.
 5. Medium-stack (17-40bb) ranges, squeeze / vs-squeeze / cold-4-bet data, and full-ring early seats.
 
+#### 1.3.5 Phase 3.2C (2026-12-05): evaluator validation; evaluator not ready
+
+[reports/PHASE_3_2C_EVALUATOR_VALIDATION.md](../../reports/PHASE_3_2C_EVALUATOR_VALIDATION.md).
+
+- **Accounting is sound.** Two harness defects fixed: unpaired self-play seeding and the rake base.
+- **The 3.2B negative-control result is explained:**
+  - the control mostly open-limped;
+  - the independent opponents pay off postflop, because they judge strength against random hands.
+- **No cell passes the validity rule.** Loose calling is not detectably punished anywhere at 1,000 deals.
+- **Recorded sessions:** loose-passive opponents; 5-12bb opens common and, where shown, strong (n = 15).
+
+**Next (Phase 3.2D, on instruction), in order:**
+1. **Variance reduction and power:** turn on `duplicate` deals, run a power calculation, and admit a self-play cell
+   only if both `neg-call-raise` and `neg-nit` are punished on two fresh development seed ranges.
+2. **One range-aware punishing opponent** from a specification fixed in advance, admitted by the same rule.
+3. **Re-evaluate the frozen `contextual` candidate;** held-out seeds 37036-37045 only after it passes.
+
+The items of §1.3.4 (large-open data, precedence, quarantine, medium stacks) follow.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |
