@@ -120,3 +120,48 @@ legitimately reward. `v2-ctx − v2` is reported for information only and decide
   - `neg-nit − v2` was significantly negative only on `b-six-100-std`;
   - v2 made no illegal decisions.
 - See `reports/PHASE_3_2C_EVALUATOR_VALIDATION.md` §4.
+
+## Phase 3.2D (written 2026-12-05, before any Phase 3.2D run)
+
+Statistical validation of v2 self-play as an evaluator. No candidate is run: `contextual` is not evaluated on any of
+these seeds. Suite `d32` in `sim/bot/v4-bench.ts`: cell `b-six-self-100` (index 44), engines `v2`, `neg-call-raise`,
+`neg-nit`; 150 postflop samples; self-play opponents seeded by slot. Development seeds only; none was used before.
+
+| Stage | Use | Seed | Size | Status |
+|---|---|---|---|---|
+| A | Variance comparison: ordinary vs duplicate at equal hands | 39044 | ordinary 1,200 deals (1,200 hands); duplicate 200 deals (1,200 hands) | to be run once |
+| B | Validity check, first range | 40044 | fixed by the rule below from Stage A | run once, only if Stage A does not stop |
+| C | Validity check, second independent range | 39544 | same as B | run once, only if Stage B passes |
+| Held-out | – | 37036-37045 | – | reserved; not touched |
+
+**Method (a stated departure from 3.2C, decided before any run):**
+- **Unit:** the deal. Ordinary mode: one hand. Duplicate mode: one deck played 6 times, with Hero in every seat; the
+  value is the per-hand mean.
+- **Interval:** batch means. The paired per-deal differences (control − v2), in play order, are cut into K = 20 equal
+  contiguous batches. The 95% interval is mean ± t(0.975, 19) · sd(batch means) / √20. This allows for dependence
+  between deals (Hero and the bots learn during a session).
+- The 3.2C per-deal interval is reported alongside but decides nothing.
+- **Validity criteria** are unchanged from 3.2C, with the batch-means interval:
+  1. the upper bound of `neg-call-raise − v2` is below 0;
+  2. the upper bound of `neg-nit − v2` is below 0;
+  3. v2 makes no illegal or thrown decision.
+- The evaluator is **admitted** only if Stage B and Stage C both pass.
+
+**Stopping rules (Stage A → B):**
+- **Mode choice:** duplicate is used in B and C if its per-hand-equivalent variance of the paired difference is at
+  least 20% lower than ordinary for both controls (ratio ≤ 0.8). Otherwise the variance reduction is judged
+  negligible and **experimental work stops after Stage A**.
+- **Sample size for B and C:** the hands needed to detect 50bb/100 (two-sided 5%, power 80%) at the larger of the two
+  controls' Stage A per-hand variances, in the chosen mode, rounded up to a multiple of 120 hands.
+- **Budget cap: 18,000 hands per engine per stage.** If the required size exceeds it, Stage B is not run and the
+  required size is reported as impractical for this phase.
+- **Unrecoverable conditions:** any failed duplicate-correctness test (`tests/bot/duplicate-32d.test.ts`), unpaired
+  decks, or illegal decisions stop the work.
+
+**Outcome (recorded after Stage A, 2026-12-05):**
+- Seed 39044 is used.
+- Duplicate / ordinary per-hand variance ratio: 1.61 for `neg-call-raise`, 0.65 for `neg-nit`. Not ≤ 0.8 for both, so
+  the stopping rule triggered.
+- **Stage B (40044) and Stage C (39544) were not run; both seeds remain unused** and may be re-registered for a future
+  run.
+- No validity claim was made. See `reports/PHASE_3_2D_STATISTICAL_VALIDATION.md`.

@@ -272,6 +272,10 @@ export interface CellResult {
   cell: string; engine: EngineId; seed: number; deals: number;
   result: Bb100; raked: Bb100; perDeal: number[]; perDealRaked: number[];
   stats: HeroStats; hash: string;
+  /** Phase 3.2D: duplicate rotation (each deck played once with Hero in every seat); perDeal is then the per-hand mean over the deal's rotations. */
+  duplicate?: boolean; hands?: number;
+  /** Wall time of the run, ms (Phase 3.2D cost measurement). */
+  ms?: number;
 }
 
 /** Optional diagnostics (Phase 3.2C, sim/bot/evaluator-diag.ts): every completed hand, and every preflop decision a control changed. */
@@ -280,17 +284,28 @@ export interface CellHooks {
   onChange?: (handId: string, from: string, to: string) => void;
 }
 
-export async function runCell(c: Cell, e: EngineId, deals: number, seed: number, samples: number, hooks: CellHooks = {}): Promise<CellResult> {
+/**
+ * Phase 3.2D: `duplicate` uses playSession's duplicate rotation. Each deal's deck is played n times (n = players), the
+ * players rotated one seat per replay and the button fixed, so Hero holds every seat's cards from every position once
+ * per deal. `deals` then counts decks (n × deals hands), and each entry of perDeal / perDealRaked is Hero's mean
+ * per-hand result over that deal's n hands (so bb/100 keeps its meaning and the deal is the sampling unit).
+ * Without it (the default) every hand is its own deal, exactly as before.
+ */
+export interface CellOptions { duplicate?: boolean }
+
+export async function runCell(c: Cell, e: EngineId, deals: number, seed: number, samples: number, hooks: CellHooks = {}, opts: CellOptions = {}): Promise<CellResult> {
+  const t0 = Date.now();
   const stats = newStats();
   const hero = measured(e, samples, stats, hooks);
   const players = [{ playerId: HERO, policy: hero }, ...c.field.map((k, i) => ({ playerId: `${k}-${i}`, policy: resized(opponentFor(k, i), c.sizes) }))];
-  const perDeal: number[] = [], perDealRaked: number[] = [];
+  const rot = opts.duplicate ? players.length : 1;
+  const perHand: number[] = [], perHandRaked: number[] = [];
   const res = await playSession({
-    players, hands: deals, seed, smallBlind: BB / 2, bigBlind: BB, startStack: c.stackBB * BB, mode: 'cash',
+    players, hands: deals * rot, seed, smallBlind: BB / 2, bigBlind: BB, startStack: c.stackBB * BB, mode: 'cash', duplicate: !!opts.duplicate,
     onHand: (r) => {
       const hs = r.h.seats.find((s) => s.playerId === HERO)!;
-      perDeal.push((r.nets.get(hs.seat) ?? 0) / BB);
-      perDealRaked.push(rakedNet(r, hs.seat, RAKE) / BB);
+      perHand.push((r.nets.get(hs.seat) ?? 0) / BB);
+      perHandRaked.push(rakedNet(r, hs.seat, RAKE) / BB);
       hooks.onHand?.(r, hs.seat);
       if (hs.dealtIn) {
         const pre = r.h.events.filter((x) => x.street === 'preflop' && x.seat === hs.seat && !x.kind.startsWith('post'));
@@ -300,8 +315,13 @@ export async function runCell(c: Cell, e: EngineId, deals: number, seed: number,
   });
   stats.illegal = res.illegal.filter((x) => x.policy === e).length;
   if (stats.illegal) console.error(`${c.id} ${e}: illegal or thrown: ${res.illegal.filter((x) => x.policy === e).map((x) => x.code).join(' | ')}`);
+  const byDeal = (xs: number[]) => (rot === 1 ? xs : Array.from({ length: Math.floor(xs.length / rot) }, (_, d) => xs.slice(d * rot, d * rot + rot).reduce((a, b) => a + b, 0) / rot));
+  const perDeal = byDeal(perHand), perDealRaked = byDeal(perHandRaked);
   const hash = createHash('sha256').update(JSON.stringify(perDeal)).digest('hex').slice(0, 16);
-  return { cell: c.id, engine: e, seed, deals: perDeal.length, result: bb100(perDeal), raked: bb100(perDealRaked), perDeal, perDealRaked, stats, hash };
+  return {
+    cell: c.id, engine: e, seed, deals: perDeal.length, result: bb100(perDeal), raked: bb100(perDealRaked), perDeal, perDealRaked, stats, hash,
+    ...(opts.duplicate ? { duplicate: true, hands: perHand.length } : {}), ms: Date.now() - t0,
+  };
 }
 
 // ---------- suites ----------
@@ -320,6 +340,9 @@ const SUITES: Record<string, { engines: EngineId[]; cells: (all: Cell[]) => Cell
   // Phase 3.2C evaluator-validity check (reports/PHASE_3_2C_EVALUATOR_VALIDATION.md): three 3.2B cells, the baseline,
   // the frozen candidate, the loose controls split into "limp or call anything" and "call any raise", and the tight
   // control. Development seeds 38000 + cell index, 1,000 deals (reports/V4_PREREGISTERED_SEEDS.md).
+  // Phase 3.2D statistical validation: v2 self-play only, the loose (raise-calling) and tight controls; run with and
+  // without --duplicate. Seeds and sizes in reports/V4_PREREGISTERED_SEEDS.md (Phase 3.2D).
+  d32: { engines: ['v2', 'neg-call-raise', 'neg-nit'], cells: (all) => all.filter((c) => c.id === 'b-six-self-100') },
   c32: { engines: ['v2', 'v2-ctx', 'neg-call-any', 'neg-call-raise', 'neg-nit'], cells: (all) => all.filter((c) => ['b-six-100-std', 'b-six-punish-100', 'b-six-self-100'].includes(c.id)) },
 };
 
@@ -333,6 +356,8 @@ export function report(results: CellResult[], title: string): string[] {
   const cellIds = [...new Set(results.map((r) => r.cell))];
   const get = (c: string, e: EngineId) => results.find((r) => r.cell === c && r.engine === e)!;
   const out: string[] = [`## ${title}`, ''];
+  // A run without v2 (one engine per process, Phase 3.2D) has nothing to pair against here; its JSON lines carry the data.
+  if (!results.some((r) => r.engine === 'v2') || cellIds.some((c) => !results.some((r) => r.cell === c && r.engine === 'v2'))) return [...out, 'No v2 baseline in this run; see the JSON lines.'];
   out.push(`| cell | deals | ${engines.map((e) => `${e} bb/100`).join(' | ')} | ${engines.filter((e) => e !== 'v2').map((e) => `${e} − v2`).join(' | ')} |`);
   out.push(`|---|---|${engines.map(() => '---').join('|')}|${engines.filter((e) => e !== 'v2').map(() => '---').join('|')}|`);
   for (const c of cellIds) {
@@ -401,7 +426,7 @@ async function main(): Promise<void> {
   for (const c of list) {
     const seed = seedBase + all.findIndex((x) => x.id === c.id);
     for (const e of engines) {
-      const r = await runCell(c, e, deals, seed, samples);
+      const r = await runCell(c, e, deals, seed, samples, {}, { duplicate: process.argv.includes('--duplicate') });
       results.push(r);
       console.error(`${c.id} ${e} seed ${seed}: ${fmt(r.result)} (${r.deals} deals, hash ${r.hash}, ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
       if (jsonFile) fs.appendFileSync(jsonFile, JSON.stringify({ ...r, perDeal: r.perDeal, perDealRaked: r.perDealRaked }) + '\n');

@@ -227,6 +227,23 @@ large opens, or licensed or project-run data. The §2 table below still describe
 
 The items of §1.3.4 (large-open data, precedence, quarantine, medium stacks) follow.
 
+#### 1.3.6 Phase 3.2D (2026-12-05): statistical power; evaluator not admitted
+
+[reports/PHASE_3_2D_STATISTICAL_VALIDATION.md](../../reports/PHASE_3_2D_STATISTICAL_VALIDATION.md).
+
+- **Duplicate dealing:**
+  - Verified correct and unbiased, and wired into the harness.
+  - It gives no paired-variance reduction (loose control ratio 1.61). The Stage A stopping rule triggered.
+- **Required size (ordinary):** about 12,000 hands per engine for 50bb/100 against the loose control. Practical.
+
+**Next (on instruction), in order:**
+1. **Pre-registered ordinary-mode admission run** of `b-six-self-100` (`neg-call-raise`, `neg-nit`): about 18,000 hands
+   per engine on two fresh development ranges, batch means K = 20.
+2. **If admitted:** measure the `contextual − v2` variance on one fresh range, size and pre-register the comparison,
+   and use held-out seeds 37036-37045 only after it passes.
+3. **If not admitted:** Phase 3.2E, a range-aware postflop continue rule for one opponent family, admitted by the same
+   rule.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |

@@ -1,5 +1,27 @@
 # Development session log
 
+2026-12-05: Phase 3.2D, statistical power and evaluator admission, from `b09f791` (statistics only; 0.9.3).
+
+## Current state (checkpoint, Phase 3.2D)
+
+- **Report:** `reports/PHASE_3_2D_STATISTICAL_VALIDATION.md`.
+- **Tools:** `runCell(..., { duplicate })` and `v4-bench --duplicate`; suite `d32`; `sim/bot/d32-report.ts` (batch
+  means K = 20, required hands, validity rule).
+- **Verdict:**
+  - Evaluator not admitted. Duplicate is correct but does not reduce paired-difference variance.
+  - The Stage A stopping rule triggered. Stages B and C were not run.
+- **Lessons:**
+  - Duplicate rotation helps absolute results, not paired differences: pairing already removes card luck, and the
+    strategy difference is correlated across a deck's rotations.
+  - The paired differences are heavy-tailed (1% of hands carry 30-87% of the sum of squares). Size runs with a margin.
+  - Run benchmark processes through a 4-slot queue (`xargs -P 4`). Launching one per job overshot the worker limit.
+
+## To resume
+
+Only on instruction: the ordinary-mode admission run (report §8).
+
+---
+
 2026-12-05: Phase 3.2C, preflop evaluator validation, from `a9a6b4a` (tooling only; 0.9.3).
 
 ## Current state (checkpoint, Phase 3.2C)
@@ -19,9 +41,7 @@
   - A single seed's validity result is not enough: self-play swung from −275 to +45.
   - Module-level counters in benchmark factories break pairing. Seed by slot.
 
-## To resume
-
-Only on instruction: Phase 3.2D (report §8; power first).
+(Phase 3.2D followed; see above.)
 
 ---
 

@@ -4,7 +4,27 @@ Last updated: 2026-12-05. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-12-05, Phase 3.2C: preflop evaluator validation; tooling only, evaluator NOT ready)
+## Checkpoint (2026-12-05, Phase 3.2D: statistical power and evaluator admission; evaluator NOT admitted)
+
+- **Report:** [reports/PHASE_3_2D_STATISTICAL_VALIDATION.md](reports/PHASE_3_2D_STATISTICAL_VALIDATION.md).
+- **No strategy, opponent or extension change.** Version 0.9.3; `contextual` not run.
+- **Duplicate dealing:**
+  - The existing `playSession` duplicate mode is correct and unbiased (6 tests). It is now usable from `runCell`
+    (`--duplicate`).
+  - It does not reduce paired-difference variance: ratio 1.61 (1.04-2.38) for `neg-call-raise`, 0.65 (0.27-1.49) for
+    `neg-nit`. Pairing already cancels card luck.
+  - The pre-registered stopping rule triggered after Stage A (seed 39044). Seeds 40044 and 39544 are registered and
+    unused.
+- **Controls at 1,200 hands:**
+  - loose −43.7 ± 106.3;
+  - tight −34.0 ± 61.0 (batch means);
+  - neither significant.
+- **Power (ordinary mode):** about 11,900 hands per engine to detect 50bb/100 for the loose control, about 2,700 for
+  the tight one. That is practical: roughly 30-40 minutes per range.
+- **Next (on instruction):** a pre-registered ordinary-mode admission run, about 18,000 hands per engine on two fresh
+  ranges. A new opponent is needed only if that fails.
+
+## Previous checkpoint (2026-12-05, Phase 3.2C: preflop evaluator validation; tooling only, evaluator NOT ready)
 
 - **Report:** [reports/PHASE_3_2C_EVALUATOR_VALIDATION.md](reports/PHASE_3_2C_EVALUATOR_VALIDATION.md); generated tables in
   [reports/PHASE_3_2C_DIAGNOSTICS.md](reports/PHASE_3_2C_DIAGNOSTICS.md).
