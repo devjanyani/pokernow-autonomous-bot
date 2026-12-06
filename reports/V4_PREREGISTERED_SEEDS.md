@@ -232,3 +232,10 @@ before (checked against this file, the reports and the sim/test sources).
 
 The 3.2E seeds 40044 and 39544 are spent and are not reused for admission. Pilot criteria:
 `reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md` §5.
+
+**Outcome (recorded after the pilot, 2026-12-05):**
+- 43101 (calibration) and 43201 (pilot, both cells) are **used**.
+- The pilot passed every mechanical and behavioural criterion, but the adaptive table raised the tight control's loss
+  by only 3.2 ± 1.3bb/100.
+- **43301 and 43401 remain unused**, reserved for a future formal admission run that needs separate authorisation.
+- Held-out seeds 37036-37045 untouched. See `reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md`.

@@ -10,7 +10,26 @@
 
 ## 0. Verdict
 
-*(Written after the pilot; see §9.)*
+**The opponent works as specified and plays sensibly, but it does not make over-tight play materially easier to
+detect. A formal admission test in this environment is not justified on the pilot's evidence.**
+
+- **Exploits observable over-folding:** yes.
+  - Every adaptive opponent flagged the `neg-nit` Hero as credibly over-folding after 67 hands (16 folds in 16
+    eligible chances).
+  - They then made 135 steals credited to it in 3,000 hands.
+  - The `neg-call-raise` Hero (0% fold to opens) was never stolen from, and nor was anyone at that table.
+  - Against a v2 Hero there were 20 overrides in 3,000 hands (0.13 per 100 hands per opponent).
+- **Mechanically valid:** no illegal decisions, chip conservation in every hand, identical deals across engines,
+  v2 unchanged. 11 deterministic tests pass.
+- **Little effect:** on identical deals, the adaptive table cost `neg-nit` **3.2 ± 1.3bb/100** more than plain
+  self-play.
+  - Stealing can take only the nit's blinds, and version 2 already opens 43-46% from the button and the small blind.
+  - With the tight control's cost against self-play at about 10bb/100 (3.2E), the projected difference is about
+    13bb/100. That needs about 60,000-80,000 hands per engine per range: only modestly fewer than plain self-play's
+    roughly 100,000.
+- **One design weakness found:** the "credible" rule has no minimum effect size. With hundreds of observations it
+  also flags players who fold only slightly more than the pool (e.g. 84% against the 81% prior). Its practical effect
+  in the pilot was small. It was not changed after seeing the pilot (§8).
 
 ## 1. Frozen adaptive opponent specification
 
@@ -137,3 +156,147 @@ If any condition fails, the opponent is not justified. The blocker is reported a
 
 **Stage C (only if Stage B passes):** a sample-size estimate for a formal two-range admission test. It uses the pilot's
 paired-difference variance and effect estimates, with their uncertainty. **No admission seed is run in this phase.**
+
+## 6. Adaptation behaviour and pilot results
+
+Seed 43201, 3,000 ordinary paired hands per engine, run through a four-slot queue
+(`npx tsx sim/bot/f32-pilot.ts run ...`, then `report`). Compact aggregates:
+[PHASE_3_2F_PILOT_AGGREGATES.json](PHASE_3_2F_PILOT_AGGREGATES.json). The per-deal series stayed in scratch.
+
+**Mechanical validity (all pass):**
+- illegal decisions 0 in all six runs;
+- accounting errors 0;
+- one deal-fingerprint hash (`2d3d1a3f2761e232`) for all six runs, so both cells and all engines saw identical deals;
+- v2 changed no decision.
+
+**Adaptation by Hero type** (adaptive cell):
+
+| Hero | Hero's observed fold-to-open | Opponents flag Hero (hand, opportunities, folds) | Steals / steal spots (all opponents) | Added 3-bets | Overrides credited to Hero | to other players |
+|---|---|---|---|---|---|---|
+| v2 (normal) | 79% (n = 1,042) | all five at hand 272 (62 / 70) | 20 / 6,123 | 0 | 4 | 16 |
+| `neg-call-raise` (sticky) | 0% (n = 1,039) | never | 0 / 6,123 | 0 | 0 | 0 |
+| `neg-nit` (over-folder) | 96% (n = 1,093) | all five at hand 67 (16 / 16) | 155 / 6,421 | 0 | 135 | 129 |
+
+**Pre-registered behavioural criteria (§5):**
+1. **Ordinary players:** 20 overrides over 5 × 3,000 opponent-hands = 0.13 per 100 hands per opponent, under the
+   limit of 1. **Pass.**
+2. **Sticky Hero:** 0 overrides credited to `neg-call-raise`. **Pass.**
+3. **Over-folding Hero:** all opponents flagged it within 67 hands, and 135 overrides were credited to Hero against 129
+   to others. **Pass, narrowly** (see below).
+
+**Why other players were credited too:**
+- An override can be credited to several players: every credible over-folder behind is credited.
+- Some v2 opponents were flagged as well, because the rule has no minimum effect size.
+  - The v2 opponents fold more often to opens at a table with a nit (they face its very strong opens), and their
+    fold-to-open is pooled over openers.
+  - Example from the v2-Hero run: Hero folded 626 of 744 non-blind opens (84%) against the prior of 81%. With
+    n = 744 the lower bound (0.818) clears the prior.
+- At these sizes the EV test keeps the consequences small (20 overrides against v2 in 3,000 hands). It is still a
+  weakness: the opponent reacts to statistically real but trivial over-folding.
+
+**No added 3-bets occurred in any run.** No opener was credibly over-folding to 3-bets:
+- the nit never folds a raised hand;
+- v2 folds about 54% to 3-bets, which is the prior.
+
+**Representative traces** (seed 43201, Hero = `neg-nit`, first 400 hands; public actions plus the opener's cards,
+printed after the hand):
+
+| Hand | Preflop action | Opener's hand | Hero |
+|---|---|---|---|
+| d142 | folds to SB, SB raises 3bb, BB (Hero) folds | 85o | −1bb |
+| d208 | folds to SB, SB raises 3bb, BB (Hero) folds | K5o | −1bb |
+| d246 | folds to SB (Hero on BTN folds), SB raises 3bb, BB (a v2 opponent) calls | K6o | 0 |
+| d250 | folds to BTN, BTN raises 2.5bb, SB folds, BB (Hero) folds | K5o | −1bb |
+| d310 | folds to BTN, BTN raises 2.5bb, SB folds, BB (Hero) folds | Q3o | −1bb |
+
+These are the intended exploits: weak hands opened into a big blind that folds about 96%. Hand d246 is a steal
+credited to a v2 opponent flagged by the weakness above; it was called.
+
+**Results** (bb/100; batch means with 20 batches of 150 hands; iid intervals for the levels):
+
+| Cell | v2 | `neg-call-raise` | `neg-nit` | Δ loose (upper bound) | Δ tight (upper bound) |
+|---|---|---|---|---|---|
+| adaptive (`b-six-adapt-100`) | +6.4 ± 34.6 | −66.2 ± 80.3 | −4.6 ± 21.4 | −72.6 ± 62.7 (−9.9) | −11.0 ± 44.0 (+33.0) |
+| plain self-play (`b-six-self-100`) | +12.2 ± 34.6 | −66.2 ± 80.3 | −1.4 ± 21.3 | −78.4 ± 59.7 (−18.7) | −13.7 ± 42.5 (+28.8) |
+
+**The adaptation effect on identical deals** (adaptive cell minus plain cell, same engine, paired by deal):
+- `neg-nit`: **−3.2 ± 1.3bb/100.** Only 82 of 3,000 deals differ: the nit's own play is fixed, so only its
+  opponents' changes move its result.
+- v2: −5.8 ± 16.0 (53 deals differ). Noise: the few overrides change later hands through the opponents' memories.
+- `neg-call-raise`: identical. With no override at its table, both cells produced the same hash.
+- Relative to v2, the tight control's extra loss is +2.7 ± 15.7: not distinguishable from 0 at this size.
+
+## 7. Estimated statistical power and required sample size (Stage C)
+
+The pilot's per-hand variances of the paired differences are 466 (loose) and 94 (tight); 3.2E measured 462-466 and
+108-116. The adaptive environment does not change them.
+
+The tight control's expected Δ in the adaptive cell is about −10 (3.2E, SE 5) plus −3 (adaptation), so about
+**−13bb/100**, plausibly −5 to −20. Hands per engine per range for the pre-registered rule (batch means, t(19)):
+
+| σ² | Δ = 10 | Δ = 13 | Δ = 20 |
+|---|---|---|---|
+| 94, 80% power | 82,000 | 48,500 | 20,500 |
+| 116, 80% power | 101,000 | 59,900 | 25,300 |
+| 116, 90% power (for two ranges) | 136,000 | 80,300 | 33,900 |
+
+**Admission** needs both ranges and both controls significant. A design with about 90% per-range tight-control power
+at Δ = 13 needs **about 80,000 hands per engine per range**.
+- **Pilot speed under four processes:** 128 ms per hand (`neg-call-raise`), 59 (v2), 54 (`neg-nit`).
+- **Wall time:** that is about 3 hours per range for the slowest engine; about 4 hours for both ranges under four
+  workers.
+- **Loose control:** detected with ample power at that size.
+
+## 8. Methodological weaknesses
+
+1. **No minimum effect size in "credible":** a lower bound just above the prior flags trivial over-folding once n is
+   large. It was frozen before the pilot and not changed. A future version should require the lower bound to exceed
+   the prior by a margin (e.g. 0.05). That needs a new freeze and pilot.
+2. **Fold-to-open is pooled over openers and positions** (big blind vs other only). A player who folds a lot to a
+   nit's opens looks like a general over-folder.
+3. **The EV model is coarse:** a fixed cost fraction by hand percentile, with no postflop realisation or position.
+4. **Preflop-only exploitation has a structural ceiling against a nit.** Only its blinds are at stake. The pilot
+   measured about 3bb/100. Over-folding postflop is not targeted.
+5. **Shared observations:** all adaptive opponents see the same public hands, so they flag the same players at the
+   same moment. Their decisions are strongly correlated.
+6. **The pilot is small** (3,000 hands, one seed). Its Δ intervals are wide; only the paired adaptation effect on the
+   nit (−3.2 ± 1.3) is precise.
+7. **Calibration** is on one 3,000-hand v2 run. The prior rates carry about ±0.01-0.015 sampling error, which directly
+   moves the false-alarm rate (weakness 1).
+
+## 9. Is a formal admission test justified?
+
+**Not on this evidence.** The opponent is mechanically valid and behaviourally credible (all pilot criteria pass). But
+the purpose of 3.2F was to make over-tight play detectable at a practical size, and it does not.
+- It adds about 3bb/100 to the tight control's loss.
+- The formal test would still need about 80,000 hands per engine per range, about 4 hours, compared with roughly
+  100,000 in plain self-play.
+- Running it would mostly re-measure a small effect.
+
+## 10. Proposed Phase 3.2G experiment
+
+**Recommended: a decision-level paired evaluator** instead of whole-session results.
+- For each preflop decision where a strategy (a control or, later, a candidate) acts differently from v2, take the
+  public state at that decision.
+- Play out both actions many times with common random numbers: the same remaining deck and the same opponent seeds.
+- Estimate the EV difference of that decision.
+- **Why it is smaller:**
+  - hands where the strategies agree contribute exactly zero;
+  - opponent-memory divergence is removed;
+  - the variance of each changed decision can be cut by more rollouts.
+- **Validation:**
+  - deterministic tests, including identical actions giving exactly 0 and a known dominated fold or call;
+  - then the same two-control rule on two fresh development ranges (43301, 43401).
+  - Each control must show a significantly negative EV per changed decision, with a per-hand rate computed from its
+    change frequency.
+- A pilot can be sized from a few hundred changed decisions per control.
+
+**Alternative (no new code):**
+- A formal admission run of `b-six-adapt-100`, pre-registered now with the §7 numbers: about 80,000 hands per engine
+  per range on 43301 and 43401, about 4 hours.
+- The decision rule is unchanged from 3.2E.
+- Expected per-range power for the tight control is about 90% only if its true loss is about 13bb/100. Below that,
+  failure is likely.
+
+If the adaptive opponent is kept, any future revision should first add the minimum-effect margin (weakness 1) under a
+new freeze and pilot. Seeds 43301 and 43401 stay unused until a separate instruction authorises a run.

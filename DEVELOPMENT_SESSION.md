@@ -1,5 +1,56 @@
 # Development session log
 
+2026-12-05: Phase 3.2F, adaptive preflop opponent, from `580b0e6` (simulator only; 0.9.3).
+
+## Current state (checkpoint, Phase 3.2F)
+
+- **Report:** `reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md`.
+- **Code:**
+  - `src/bot/sim/adaptive.ts`: `adaptivePolicy`, `adaptiveOverride`, `preflopOpportunities`, `ADAPTIVE_SPEC`.
+  - `sim/bot/v4-bench.ts`: opponent `bot-v2-adapt`, `cells32f()` (cell `b-six-adapt-100`, appended so no earlier seed
+    moves), suite `f32`.
+  - `sim/bot/f32-pilot.ts`: calibrate, run, report.
+  - Tests: `tests/bot/adaptive-32f.test.ts` (11).
+- **Verdict:**
+  - The opponent is valid and credible.
+  - Its exploit of a 97% folder is worth only about 3bb/100, so it does not make the tight control practical to
+    detect.
+  - No formal admission was run.
+- **Lessons:**
+  - Measure the structural ceiling of an exploit before building it: preflop steals can only win the over-folder's
+    blinds.
+  - A credibility rule needs a minimum effect size as well as a confidence bound.
+  - A paired "same deals, different table" comparison (adaptive cell minus plain cell) measured the adaptation
+    effect to ±1.3bb/100 in 3,000 hands.
+
+## To resume
+
+Only on instruction: Phase 3.2G (report §10).
+
+---
+
+2026-12-05: Phase 3.2E, pre-registered self-play admission, from `40bbe0f` (statistics only; 0.9.3).
+
+## Previous state (checkpoint, Phase 3.2E)
+
+- **Report:** `reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md`.
+- **Tool:** `sim/bot/e32-admission.ts`, with `run`, `power` and `report`.
+  - `run` adds passive accounting, pairing-fingerprint and contamination checks around the unchanged `runCell`.
+  - Tests: `tests/bot/e32-admission.test.ts`.
+- **Verdict:** not admitted.
+  - The loose control was detected on both ranges.
+  - The tight control was detected on 40044 only (39544 upper bound +8.8).
+  - All mechanical checks passed.
+- **Lessons:**
+  - Commit and push the pre-registration before running.
+  - A 1,200-hand pilot overstated the tight control's effect (−34 against about −10). Size from pilots with the
+    effect's uncertainty, not just σ².
+  - Joint power over four required results is well below per-test power.
+- (This entry was recorded in Phase 3.2F: in 3.2E only the "To resume" line of the 3.2D entry was changed, because of
+  a line-ending mismatch.)
+
+---
+
 2026-12-05: Phase 3.2D, statistical power and evaluator admission, from `b09f791` (statistics only; 0.9.3).
 
 ## Current state (checkpoint, Phase 3.2D)

@@ -4,7 +4,31 @@ Last updated: 2026-12-05. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-12-05, Phase 3.2E: pre-registered self-play admission; NOT admitted)
+## Checkpoint (2026-12-05, Phase 3.2F: adaptive preflop opponent; valid, but no formal admission justified)
+
+- **Report:** [reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md](reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md); aggregates in
+  [reports/PHASE_3_2F_PILOT_AGGREGATES.json](reports/PHASE_3_2F_PILOT_AGGREGATES.json).
+- **No production change:** v1, v2, v3, `contextual`, `priceAware` and the extension are untouched. `contextual` not
+  run.
+- **New, simulator-only opponent:** `src/bot/sim/adaptive.ts` is version 2 plus credible-evidence steals and 3-bets.
+  - Beta shrinkage; priors from a v2-only calibration (seed 43101).
+  - Position, stack and width caps.
+  - Public information only.
+  - Cell `b-six-adapt-100`, suite `f32`.
+  - Spec frozen and pushed before any control run (`491bd8b`).
+- **Tests:** 11 deterministic behaviour tests (A-J), all pass.
+- **Pilot (seed 43201, 3,000 hands):** all criteria pass.
+  - The nit Hero was flagged after 67 hands, with 135 steals against it.
+  - The sticky Hero was never stolen from; against a v2 Hero, 0.13 overrides per 100 hands per opponent.
+  - **But** the adaptive table cost the nit only 3.2 ± 1.3bb/100 more: stealing can take only its blinds.
+- **Stage C:** a formal two-range admission would still need about 80,000 hands per engine per range (about
+  4 hours). **Not justified.**
+- **Weakness:** "credible" has no minimum effect size, so trivial over-folding is flagged at large n.
+- **Next (on instruction, Phase 3.2G):**
+  - recommended: a decision-level paired evaluator (rollouts of changed decisions only, common random numbers);
+  - alternative: the formal adaptive admission run on 43301 / 43401.
+
+## Previous checkpoint (2026-12-05, Phase 3.2E: pre-registered self-play admission; NOT admitted)
 
 - **Report:** [reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md](reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md); aggregates in
   [reports/PHASE_3_2E_AGGREGATES.json](reports/PHASE_3_2E_AGGREGATES.json).

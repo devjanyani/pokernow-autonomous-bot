@@ -259,6 +259,21 @@ The items of §1.3.4 (large-open data, precedence, quarantine, medium stacks) fo
    deterministic fixtures and admit it by the same two-control rule.
 2. **Or:** a tight-control confirmation at about 45,000-100,000 hands per range.
 
+#### 1.3.8 Phase 3.2F (2026-12-05): adaptive preflop opponent; valid, formal admission not justified
+
+[reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md](../../reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md).
+
+- **Opponent:** `adaptivePolicy`, simulator only. Version 2 plus steals and 3-bets against credibly over-folding
+  players, from public actions, with Beta shrinkage.
+- **Checks:** 11 behaviour tests pass. The pilot (seed 43201) passes every mechanical and behavioural criterion.
+- **Effect:** small. The tight control loses only 3.2 ± 1.3bb/100 more, so admission would still need about 80,000
+  hands per engine per range.
+
+**Next (on instruction), Phase 3.2G:**
+1. **Recommended:** a decision-level paired evaluator. Rollouts of only the changed preflop decisions with common
+   random numbers, validated by deterministic tests and the two-control rule on 43301 / 43401.
+2. **Or:** the formal `b-six-adapt-100` admission run at about 80,000 hands per engine per range.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |

@@ -1,0 +1,1049 @@
+{
+ "calibration": {
+  "seed": 43101,
+  "deals": 3000,
+  "foldTo": {
+   "open-BB": {
+    "n": 1700,
+    "f": 964,
+    "rate": 0.5670588235294117
+   },
+   "open-other": {
+    "n": 4509,
+    "f": 3669,
+    "rate": 0.8137059214903526
+   },
+   "3bet": {
+    "n": 1049,
+    "f": 566,
+    "rate": 0.5395614871306006
+   }
+  },
+  "firstInRaise": {
+   "UTG": {
+    "n": 454,
+    "d": 3000,
+    "rate": 0.15133333333333332
+   },
+   "MP": {
+    "n": 489,
+    "d": 2546,
+    "rate": 0.19206598586017282
+   },
+   "CO": {
+    "n": 584,
+    "d": 2057,
+    "rate": 0.28390860476421975
+   },
+   "BTN": {
+    "n": 673,
+    "d": 1473,
+    "rate": 0.45689069925322473
+   },
+   "SB": {
+    "n": 340,
+    "d": 800,
+    "rate": 0.425
+   }
+  }
+ },
+ "pilot": [
+  {
+   "cell": "b-six-adapt-100",
+   "engine": "neg-call-raise",
+   "seed": 43201,
+   "deals": 3000,
+   "hash": "f05f11b3c4840a9d",
+   "dealHash": "2d3d1a3f2761e232",
+   "illegal": 0,
+   "accountingErrors": 0,
+   "changed": 1201,
+   "vpip": {
+    "n": 1709,
+    "d": 2915
+   },
+   "heroFoldToOpen": {
+    "n": 1039,
+    "f": 0
+   },
+   "ms": 384110,
+   "result": {
+    "bb100": -66.21,
+    "ci95": 80.3
+   },
+   "batchMeansBB100": [
+    -288.87,
+    84.41,
+    -121.84,
+    48.17,
+    -25.7,
+    -109.42,
+    14.48,
+    228.84,
+    -52.27,
+    -106.79,
+    -172.16,
+    220.55,
+    -261.84,
+    14.83,
+    -357.18,
+    -123.43,
+    -55.77,
+    -134.78,
+    -69.86,
+    -55.63
+   ],
+   "opponents": [
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1192,
+     "steals": 0,
+     "threeBetSpots": 965,
+     "threeBets": 0,
+     "byTarget": {},
+     "firstFlag": {
+      "bot-v2-adapt-3": {
+       "hands": 269,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-2": {
+       "hands": 270,
+       "n": 77,
+       "f": 68
+      },
+      "bot-v2-adapt-4": {
+       "hands": 317,
+       "n": 89,
+       "f": 78
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 295,
+        "f": 0
+       },
+       "other": {
+        "n": 744,
+        "f": 0
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 0
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1200,
+     "steals": 0,
+     "threeBetSpots": 996,
+     "threeBets": 0,
+     "byTarget": {},
+     "firstFlag": {
+      "bot-v2-adapt-3": {
+       "hands": 269,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-2": {
+       "hands": 270,
+       "n": 77,
+       "f": 68
+      },
+      "bot-v2-adapt-4": {
+       "hands": 317,
+       "n": 89,
+       "f": 78
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 295,
+        "f": 0
+       },
+       "other": {
+        "n": 744,
+        "f": 0
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 0
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1240,
+     "steals": 0,
+     "threeBetSpots": 972,
+     "threeBets": 0,
+     "byTarget": {},
+     "firstFlag": {
+      "bot-v2-adapt-3": {
+       "hands": 269,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-4": {
+       "hands": 317,
+       "n": 89,
+       "f": 78
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 295,
+        "f": 0
+       },
+       "other": {
+        "n": 744,
+        "f": 0
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 0
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1238,
+     "steals": 0,
+     "threeBetSpots": 879,
+     "threeBets": 0,
+     "byTarget": {},
+     "firstFlag": {
+      "bot-v2-adapt-2": {
+       "hands": 270,
+       "n": 77,
+       "f": 68
+      },
+      "bot-v2-adapt-4": {
+       "hands": 317,
+       "n": 89,
+       "f": 78
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 295,
+        "f": 0
+       },
+       "other": {
+        "n": 744,
+        "f": 0
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 0
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1253,
+     "steals": 0,
+     "threeBetSpots": 904,
+     "threeBets": 0,
+     "byTarget": {},
+     "firstFlag": {
+      "bot-v2-adapt-3": {
+       "hands": 269,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-2": {
+       "hands": 270,
+       "n": 77,
+       "f": 68
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 295,
+        "f": 0
+       },
+       "other": {
+        "n": 744,
+        "f": 0
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "cell": "b-six-adapt-100",
+   "engine": "neg-nit",
+   "seed": 43201,
+   "deals": 3000,
+   "hash": "47e88dc1674e832c",
+   "dealHash": "2d3d1a3f2761e232",
+   "illegal": 0,
+   "accountingErrors": 0,
+   "changed": 0,
+   "vpip": {
+    "n": 120,
+    "d": 2994
+   },
+   "heroFoldToOpen": {
+    "n": 1093,
+    "f": 1047
+   },
+   "ms": 162111,
+   "result": {
+    "bb100": -4.6,
+    "ci95": 21.37
+   },
+   "batchMeansBB100": [
+    25,
+    -12,
+    3.67,
+    -61.67,
+    -44,
+    -1.67,
+    -7.67,
+    -60.19,
+    -1.33,
+    -1.64,
+    -45,
+    67.33,
+    -4.67,
+    -76.67,
+    92,
+    9.67,
+    16.33,
+    32.73,
+    -12.67,
+    -9.6
+   ],
+   "opponents": [
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1415,
+     "steals": 20,
+     "threeBetSpots": 688,
+     "threeBets": 0,
+     "byTarget": {
+      "bot-v2-adapt-1": 20
+     },
+     "firstFlag": {
+      "hero": {
+       "hands": 67,
+       "n": 16,
+       "f": 16
+      },
+      "bot-v2-adapt-1": {
+       "hands": 199,
+       "n": 15,
+       "f": 13
+      },
+      "bot-v2-adapt-2": {
+       "hands": 264,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-4": {
+       "hands": 311,
+       "n": 89,
+       "f": 78
+      },
+      "bot-v2-adapt-3": {
+       "hands": 520,
+       "n": 120,
+       "f": 104
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 352,
+        "f": 332
+       },
+       "other": {
+        "n": 741,
+        "f": 715
+       }
+      },
+      "threeBet": {
+       "n": 28,
+       "f": 0
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1314,
+     "steals": 0,
+     "threeBetSpots": 806,
+     "threeBets": 0,
+     "byTarget": {},
+     "firstFlag": {
+      "hero": {
+       "hands": 67,
+       "n": 16,
+       "f": 16
+      },
+      "bot-v2-adapt-2": {
+       "hands": 264,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-4": {
+       "hands": 311,
+       "n": 89,
+       "f": 78
+      },
+      "bot-v2-adapt-3": {
+       "hands": 520,
+       "n": 120,
+       "f": 104
+      },
+      "bot-v2-adapt-0": {
+       "hands": 852,
+       "n": 82,
+       "f": 55
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 352,
+        "f": 332
+       },
+       "other": {
+        "n": 741,
+        "f": 715
+       }
+      },
+      "threeBet": {
+       "n": 28,
+       "f": 0
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1275,
+     "steals": 56,
+     "threeBetSpots": 848,
+     "threeBets": 0,
+     "byTarget": {
+      "hero": 56,
+      "bot-v2-adapt-4": 56,
+      "bot-v2-adapt-3": 5
+     },
+     "firstFlag": {
+      "hero": {
+       "hands": 67,
+       "n": 16,
+       "f": 16
+      },
+      "bot-v2-adapt-1": {
+       "hands": 199,
+       "n": 15,
+       "f": 13
+      },
+      "bot-v2-adapt-4": {
+       "hands": 311,
+       "n": 89,
+       "f": 78
+      },
+      "bot-v2-adapt-3": {
+       "hands": 520,
+       "n": 120,
+       "f": 104
+      },
+      "bot-v2-adapt-0": {
+       "hands": 852,
+       "n": 82,
+       "f": 55
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 352,
+        "f": 332
+       },
+       "other": {
+        "n": 741,
+        "f": 715
+       }
+      },
+      "threeBet": {
+       "n": 28,
+       "f": 0
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1214,
+     "steals": 50,
+     "threeBetSpots": 884,
+     "threeBets": 0,
+     "byTarget": {
+      "hero": 50,
+      "bot-v2-adapt-4": 48
+     },
+     "firstFlag": {
+      "hero": {
+       "hands": 67,
+       "n": 16,
+       "f": 16
+      },
+      "bot-v2-adapt-1": {
+       "hands": 199,
+       "n": 15,
+       "f": 13
+      },
+      "bot-v2-adapt-2": {
+       "hands": 264,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-4": {
+       "hands": 311,
+       "n": 89,
+       "f": 78
+      },
+      "bot-v2-adapt-0": {
+       "hands": 852,
+       "n": 82,
+       "f": 55
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 352,
+        "f": 332
+       },
+       "other": {
+        "n": 741,
+        "f": 715
+       }
+      },
+      "threeBet": {
+       "n": 28,
+       "f": 0
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1203,
+     "steals": 29,
+     "threeBetSpots": 962,
+     "threeBets": 0,
+     "byTarget": {
+      "hero": 29
+     },
+     "firstFlag": {
+      "hero": {
+       "hands": 67,
+       "n": 16,
+       "f": 16
+      },
+      "bot-v2-adapt-1": {
+       "hands": 199,
+       "n": 15,
+       "f": 13
+      },
+      "bot-v2-adapt-2": {
+       "hands": 264,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-3": {
+       "hands": 520,
+       "n": 120,
+       "f": 104
+      },
+      "bot-v2-adapt-0": {
+       "hands": 852,
+       "n": 82,
+       "f": 55
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 352,
+        "f": 332
+       },
+       "other": {
+        "n": 741,
+        "f": 715
+       }
+      },
+      "threeBet": {
+       "n": 28,
+       "f": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "cell": "b-six-adapt-100",
+   "engine": "v2",
+   "seed": 43201,
+   "deals": 3000,
+   "hash": "26e3bab4e13b6d3f",
+   "dealHash": "2d3d1a3f2761e232",
+   "illegal": 0,
+   "accountingErrors": 0,
+   "changed": 0,
+   "vpip": {
+    "n": 690,
+    "d": 2919
+   },
+   "heroFoldToOpen": {
+    "n": 1042,
+    "f": 819
+   },
+   "ms": 178494,
+   "result": {
+    "bb100": 6.42,
+    "ci95": 34.57
+   },
+   "batchMeansBB100": [
+    -33.79,
+    152.8,
+    64.35,
+    51.87,
+    115.26,
+    -187.17,
+    19.31,
+    52.09,
+    102.37,
+    -40.28,
+    -62.22,
+    123.95,
+    -60.16,
+    -140.51,
+    -29.55,
+    -84.03,
+    19.03,
+    90.89,
+    -28.05,
+    2.16
+   ],
+   "opponents": [
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1192,
+     "steals": 15,
+     "threeBetSpots": 907,
+     "threeBets": 0,
+     "byTarget": {
+      "bot-v2-adapt-1": 15
+     },
+     "firstFlag": {
+      "bot-v2-adapt-3": {
+       "hands": 269,
+       "n": 70,
+       "f": 62
+      },
+      "hero": {
+       "hands": 272,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-2": {
+       "hands": 273,
+       "n": 83,
+       "f": 73
+      },
+      "bot-v2-adapt-1": {
+       "hands": 307,
+       "n": 32,
+       "f": 24
+      },
+      "bot-v2-adapt-4": {
+       "hands": 317,
+       "n": 89,
+       "f": 78
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 298,
+        "f": 193
+       },
+       "other": {
+        "n": 744,
+        "f": 626
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 96
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1200,
+     "steals": 1,
+     "threeBetSpots": 926,
+     "threeBets": 0,
+     "byTarget": {
+      "bot-v2-adapt-2": 1
+     },
+     "firstFlag": {
+      "bot-v2-adapt-3": {
+       "hands": 269,
+       "n": 70,
+       "f": 62
+      },
+      "hero": {
+       "hands": 272,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-2": {
+       "hands": 273,
+       "n": 83,
+       "f": 73
+      },
+      "bot-v2-adapt-4": {
+       "hands": 317,
+       "n": 89,
+       "f": 78
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 298,
+        "f": 193
+       },
+       "other": {
+        "n": 744,
+        "f": 626
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 96
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1240,
+     "steals": 0,
+     "threeBetSpots": 926,
+     "threeBets": 0,
+     "byTarget": {},
+     "firstFlag": {
+      "bot-v2-adapt-3": {
+       "hands": 269,
+       "n": 70,
+       "f": 62
+      },
+      "hero": {
+       "hands": 272,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-1": {
+       "hands": 307,
+       "n": 32,
+       "f": 24
+      },
+      "bot-v2-adapt-4": {
+       "hands": 317,
+       "n": 89,
+       "f": 78
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 298,
+        "f": 193
+       },
+       "other": {
+        "n": 744,
+        "f": 626
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 96
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1238,
+     "steals": 0,
+     "threeBetSpots": 861,
+     "threeBets": 0,
+     "byTarget": {},
+     "firstFlag": {
+      "hero": {
+       "hands": 272,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-2": {
+       "hands": 273,
+       "n": 83,
+       "f": 73
+      },
+      "bot-v2-adapt-1": {
+       "hands": 307,
+       "n": 32,
+       "f": 24
+      },
+      "bot-v2-adapt-4": {
+       "hands": 317,
+       "n": 89,
+       "f": 78
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 298,
+        "f": 193
+       },
+       "other": {
+        "n": 744,
+        "f": 626
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 96
+      }
+     }
+    },
+    {
+     "name": "bot-v2-adapt",
+     "hands": 3000,
+     "stealSpots": 1253,
+     "steals": 4,
+     "threeBetSpots": 903,
+     "threeBets": 0,
+     "byTarget": {
+      "hero": 4
+     },
+     "firstFlag": {
+      "bot-v2-adapt-3": {
+       "hands": 269,
+       "n": 70,
+       "f": 62
+      },
+      "hero": {
+       "hands": 272,
+       "n": 70,
+       "f": 62
+      },
+      "bot-v2-adapt-2": {
+       "hands": 273,
+       "n": 83,
+       "f": 73
+      },
+      "bot-v2-adapt-1": {
+       "hands": 307,
+       "n": 32,
+       "f": 24
+      }
+     },
+     "heroProfile": {
+      "open": {
+       "BB": {
+        "n": 298,
+        "f": 193
+       },
+       "other": {
+        "n": 744,
+        "f": 626
+       }
+      },
+      "threeBet": {
+       "n": 186,
+       "f": 96
+      }
+     }
+    }
+   ]
+  },
+  {
+   "cell": "b-six-self-100",
+   "engine": "neg-call-raise",
+   "seed": 43201,
+   "deals": 3000,
+   "hash": "f05f11b3c4840a9d",
+   "dealHash": "2d3d1a3f2761e232",
+   "illegal": 0,
+   "accountingErrors": 0,
+   "changed": 1201,
+   "vpip": {
+    "n": 1709,
+    "d": 2915
+   },
+   "heroFoldToOpen": {
+    "n": 1039,
+    "f": 0
+   },
+   "ms": 382634,
+   "result": {
+    "bb100": -66.21,
+    "ci95": 80.3
+   },
+   "batchMeansBB100": [
+    -288.87,
+    84.41,
+    -121.84,
+    48.17,
+    -25.7,
+    -109.42,
+    14.48,
+    228.84,
+    -52.27,
+    -106.79,
+    -172.16,
+    220.55,
+    -261.84,
+    14.83,
+    -357.18,
+    -123.43,
+    -55.77,
+    -134.78,
+    -69.86,
+    -55.63
+   ],
+   "opponents": []
+  },
+  {
+   "cell": "b-six-self-100",
+   "engine": "neg-nit",
+   "seed": 43201,
+   "deals": 3000,
+   "hash": "3074f1eff8f3700f",
+   "dealHash": "2d3d1a3f2761e232",
+   "illegal": 0,
+   "accountingErrors": 0,
+   "changed": 0,
+   "vpip": {
+    "n": 116,
+    "d": 2915
+   },
+   "heroFoldToOpen": {
+    "n": 1035,
+    "f": 993
+   },
+   "ms": 160659,
+   "result": {
+    "bb100": -1.44,
+    "ci95": 21.34
+   },
+   "batchMeansBB100": [
+    26,
+    -10,
+    8.67,
+    -52.03,
+    -41,
+    5.67,
+    -2.67,
+    -61.09,
+    2,
+    -3.48,
+    -45.67,
+    69.33,
+    -1.67,
+    -73.67,
+    96,
+    11.67,
+    20.67,
+    37.73,
+    -10.67,
+    -4.6
+   ],
+   "opponents": []
+  },
+  {
+   "cell": "b-six-self-100",
+   "engine": "v2",
+   "seed": 43201,
+   "deals": 3000,
+   "hash": "beea32300b58c16b",
+   "dealHash": "2d3d1a3f2761e232",
+   "illegal": 0,
+   "accountingErrors": 0,
+   "changed": 0,
+   "vpip": {
+    "n": 689,
+    "d": 2915
+   },
+   "heroFoldToOpen": {
+    "n": 1038,
+    "f": 816
+   },
+   "ms": 177665,
+   "result": {
+    "bb100": 12.23,
+    "ci95": 34.64
+   },
+   "batchMeansBB100": [
+    -33.79,
+    152.8,
+    75.35,
+    64.05,
+    125.94,
+    -131.15,
+    27.15,
+    54.42,
+    112.52,
+    -29.05,
+    -158.95,
+    113.99,
+    -60.16,
+    -77.59,
+    -32.61,
+    -11.37,
+    2.99,
+    90.65,
+    -28.05,
+    -12.57
+   ],
+   "opponents": []
+  }
+ ]
+}
