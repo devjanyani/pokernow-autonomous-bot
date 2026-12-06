@@ -26,6 +26,7 @@ import { AgentOptions } from '../../src/bot/agent';
 import { CardId } from '../../src/bot/cards';
 import { botPolicy, BotPolicy } from '../../src/bot/sim/policies';
 import { INDEPENDENT_FACTORIES, PUNISHER_FACTORIES } from '../../src/bot/sim/independent';
+import { adaptivePolicy } from '../../src/bot/sim/adaptive';
 import { bb100, Bb100, HandResult, pairedDiff, playSession, Policy, PolicyView } from '../../src/bot/sim/table';
 import { classifyPreflop } from '../../src/bot/strategy/preflop-context';
 import { legalActions, potBreakdown, potTotal } from '../../src/bot/table/engine';
@@ -123,7 +124,15 @@ export function cells32b(): Cell[] {
  * so the same cell met differently seeded opponents depending on which engines and cells had run before it: two
  * engines on a "paired" self-play cell were not paired, and a cell's result depended on the run order.
  */
-export const opponentFor = (k: string, slot: number): Policy => k === 'bot-v2' ? botPolicy({ engine: 'v2', seed: 500 + (slot % 8), samples: 150, name: 'bot-v2' }) : (INDEPENDENT_FACTORIES[k] ?? PUNISHER_FACTORIES[k])();
+export const opponentFor = (k: string, slot: number): Policy => k === 'bot-v2' ? botPolicy({ engine: 'v2', seed: 500 + (slot % 8), samples: 150, name: 'bot-v2' })
+  // Phase 3.2F: the adaptive preflop opponent, version 2 with the same seed per slot plus observed-fold steals / 3-bets.
+  : k === 'bot-v2-adapt' ? adaptivePolicy({ seed: 500 + (slot % 8), samples: 150, name: 'bot-v2-adapt' })
+  : (INDEPENDENT_FACTORIES[k] ?? PUNISHER_FACTORIES[k])();
+
+/** Phase 3.2F: the adaptive self-play cell (five adaptive version 2 opponents). Appended after every earlier cell, so no earlier seed changes. */
+export function cells32f(): Cell[] {
+  return [{ id: 'b-six-adapt-100', field: Array(5).fill('bot-v2-adapt'), stackBB: 100, sizes: 'std' }];
+}
 
 // ---------- engines ----------
 
@@ -343,6 +352,7 @@ const SUITES: Record<string, { engines: EngineId[]; cells: (all: Cell[]) => Cell
   // Phase 3.2D statistical validation: v2 self-play only, the loose (raise-calling) and tight controls; run with and
   // without --duplicate. Seeds and sizes in reports/V4_PREREGISTERED_SEEDS.md (Phase 3.2D).
   d32: { engines: ['v2', 'neg-call-raise', 'neg-nit'], cells: (all) => all.filter((c) => c.id === 'b-six-self-100') },
+  f32: { engines: ['v2', 'neg-call-raise', 'neg-nit'], cells: (all) => all.filter((c) => c.id === 'b-six-adapt-100') },
   c32: { engines: ['v2', 'v2-ctx', 'neg-call-any', 'neg-call-raise', 'neg-nit'], cells: (all) => all.filter((c) => ['b-six-100-std', 'b-six-punish-100', 'b-six-self-100'].includes(c.id)) },
 };
 
@@ -416,7 +426,7 @@ async function main(): Promise<void> {
   const cfg = SUITES[suite];
   if (!cfg) throw new Error(`unknown suite ${suite}`);
   const deals = argN('deals', 1000), samples = argN('samples', 150), seedBase = argN('seed-base', 32000);
-  const all = [...cells(), ...cells31c(), ...cells32b()];
+  const all = [...cells(), ...cells31c(), ...cells32b(), ...cells32f()];
   const only = argS('cells', '');
   const list = cfg.cells(all).filter((c) => !only || only.split(',').includes(c.id));
   const engines = argS('engines', '') ? argS('engines', '').split(',') as EngineId[] : cfg.engines;

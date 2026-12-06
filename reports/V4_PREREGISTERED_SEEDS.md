@@ -215,3 +215,20 @@ estimate of 44bb/100; above 97% for `neg-nit`.
 - 40044 passed. 39544 failed: the `neg-nit − v2` upper bound was +8.8. **Admission was not established.**
 - All mechanical checks (3-8) passed on both ranges. No extension; no other seed was run.
 - Held-out seeds 37036-37045 untouched. See `reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md`.
+
+## Phase 3.2F (written 2026-12-05, before any Phase 3.2F control run)
+
+Development of the adaptive preflop opponent (`src/bot/sim/adaptive.ts`, cell `b-six-adapt-100`). No candidate is
+run: `contextual` is not evaluated on any of these seeds. All are outside the reserved 41000-41999 block and unused
+before (checked against this file, the reports and the sim/test sources).
+
+| Use | Seed | Size | Status |
+|---|---|---|---|
+| Prior calibration: v2-only pool (`b-six-self-100`, Hero = v2), no control | 43101 | 3,000 hands | run once, before this entry was frozen; sets the priors only |
+| Stage B pilot: v2, `neg-call-raise`, `neg-nit` in `b-six-adapt-100`, and the same seed in `b-six-self-100` as reference | 43201 | 3,000 hands per engine per cell | run once |
+| Reserved for a future formal admission (Phase 3.2G), range 1 | 43301 | to be fixed by the 3.2G pre-registration | **not run in 3.2F** |
+| Reserved for a future formal admission (Phase 3.2G), range 2 | 43401 | same | **not run in 3.2F** |
+| Held-out | 37036-37045 | – | reserved; not touched |
+
+The 3.2E seeds 40044 and 39544 are spent and are not reused for admission. Pilot criteria:
+`reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md` §5.
