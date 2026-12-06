@@ -18,7 +18,7 @@
 
 ## To resume
 
-Only on instruction: the ordinary-mode admission run (report §8).
+(Phase 3.2E followed; see above.)
 
 ---
 

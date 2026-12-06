@@ -209,3 +209,9 @@ The evaluator is **admitted only if both ranges pass**.
 **Expected power** (from Stage A of 3.2D, `reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md` §2): about 89% per range for
 `neg-call-raise` at a true 50bb/100 loss (84% at the largest plausible variance), about 81% at its Stage A point
 estimate of 44bb/100; above 97% for `neg-nit`.
+
+**Outcome (recorded after the runs, 2026-12-05):**
+- Seeds 40044 and 39544 are **used** (18,000 deals per engine each, plus the 1,000-deal re-runs).
+- 40044 passed. 39544 failed: the `neg-nit − v2` upper bound was +8.8. **Admission was not established.**
+- All mechanical checks (3-8) passed on both ranges. No extension; no other seed was run.
+- Held-out seeds 37036-37045 untouched. See `reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md`.

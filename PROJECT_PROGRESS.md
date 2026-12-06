@@ -4,7 +4,25 @@ Last updated: 2026-12-05. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-12-05, Phase 3.2D: statistical power and evaluator admission; evaluator NOT admitted)
+## Checkpoint (2026-12-05, Phase 3.2E: pre-registered self-play admission; NOT admitted)
+
+- **Report:** [reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md](reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md); aggregates in
+  [reports/PHASE_3_2E_AGGREGATES.json](reports/PHASE_3_2E_AGGREGATES.json).
+- **No strategy, opponent, control, threshold or extension change.** `contextual` not run.
+- **Design:** pre-registered and pushed before any run (`08ce1b1`).
+  - `b-six-self-100`, ordinary paired mode, 18,000 hands per engine.
+  - Seeds 40044 and 39544; batch means K = 20; each range judged separately.
+- **Loose control `neg-call-raise`:** −104.9 ± 27.9 and −83.1 ± 43.3 bb/100. Detected on both ranges; replicated.
+- **Tight control `neg-nit`:** −17.3 ± 16.8 (upper −0.5, passes) and −5.1 ± 14.0 (upper +8.8, **fails**). Its true
+  loss against self-play looks like about 10bb/100. That needs roughly 100,000 hands per range to detect.
+- **Checks:** all mechanical checks pass on both ranges (illegal decisions, accounting, pairing, contamination,
+  completeness, prefix reproducibility).
+- **Verdict:** admission FAIL (not established). `contextual` still cannot be evaluated.
+- **Next (on instruction, Phase 3.2F):**
+  - recommended: a v2 opponent variant that steals more against players who fold often, admitted by the same rule;
+  - alternative: a large tight-control confirmation (about 45,000-100,000 hands per range).
+
+## Previous checkpoint (2026-12-05, Phase 3.2D: statistical power and evaluator admission; evaluator NOT admitted)
 
 - **Report:** [reports/PHASE_3_2D_STATISTICAL_VALIDATION.md](reports/PHASE_3_2D_STATISTICAL_VALIDATION.md).
 - **No strategy, opponent or extension change.** Version 0.9.3; `contextual` not run.

@@ -244,6 +244,21 @@ The items of §1.3.4 (large-open data, precedence, quarantine, medium stacks) fo
 3. **If not admitted:** Phase 3.2E, a range-aware postflop continue rule for one opponent family, admitted by the same
    rule.
 
+#### 1.3.7 Phase 3.2E (2026-12-05): pre-registered self-play admission; not admitted
+
+[reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md](../../reports/PHASE_3_2E_SELF_PLAY_ADMISSION.md).
+
+- **Design:** 18,000 ordinary paired hands per engine on seeds 40044 and 39544, pre-registered before the runs.
+- **Loose control:** −104.9 ± 27.9 and −83.1 ± 43.3. Replicated.
+- **Tight control:** −17.3 ± 16.8 (passes) and −5.1 ± 14.0 (**fails**). Its true effect is about 10bb/100.
+- **Checks:** all mechanical checks pass.
+- **Verdict:** admission not established. `contextual` stays unevaluated.
+
+**Next (on instruction), Phase 3.2F:**
+1. **Recommended:** a v2 opponent variant that adapts its steal and 3-bet frequency to observed folding. Test it with
+   deterministic fixtures and admit it by the same two-control rule.
+2. **Or:** a tight-control confirmation at about 45,000-100,000 hands per range.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |
