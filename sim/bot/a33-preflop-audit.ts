@@ -17,18 +17,22 @@ import * as fs from 'fs';
 import { CardId, handClass, parseCards } from '../../src/bot/cards';
 import { BotAgent } from '../../src/bot/agent';
 import { CLASS_ORDER } from '../../src/bot/ranges/range';
-import { applyAction, createHand, HandState, legalActions } from '../../src/bot/table/engine';
+import { applyAction, createHand, HandState, legalActions, validateAction } from '../../src/bot/table/engine';
 import { botPolicy } from '../../src/bot/sim/policies';
 import { Policy, playSession } from '../../src/bot/sim/table';
 
 const BB = 100;
 const opt = (f: string, d = '') => { const i = process.argv.indexOf(`--${f}`); return i >= 0 ? process.argv[i + 1] : d; };
 
-export type Engine = 'v2' | 'ctx';
-const agents: Record<Engine, BotAgent> = {
-  v2: new BotAgent({ engine: 'v2', seed: 7 }),
-  ctx: new BotAgent({ engine: 'v2', seed: 7, preflopCorrections: { contextual: true } }),
+/** v2 = shipped; ctx = the frozen 3.2B candidate; p1-p4 = one Phase 3.3B flag each; all = the four 3.3B flags together. */
+export type Engine = 'v2' | 'ctx' | 'p1' | 'p2' | 'p3' | 'p4' | 'all';
+export const ENGINE_FLAGS: Record<Engine, Record<string, boolean>> = {
+  v2: {}, ctx: { contextual: true }, p1: { multiwayBound: true }, p2: { sizeGraded: true }, p3: { mediumStackJam: true }, p4: { smoothScale: true },
+  all: { multiwayBound: true, sizeGraded: true, mediumStackJam: true, smoothScale: true },
 };
+const agents = Object.fromEntries(Object.entries(ENGINE_FLAGS).map(([k, f]) => [k, new BotAgent({ engine: 'v2', seed: 7, preflopCorrections: f })])) as Record<Engine, BotAgent>;
+/** Agent for an engine with opponent profiles (for smoothScale, which only matters when reads scale ranges). */
+export function agentWith(e: Engine): BotAgent { return new BotAgent({ engine: 'v2', seed: 7, preflopCorrections: ENGINE_FLAGS[e] }); }
 
 /** A concrete holding for a class (no board, so suits only need to make the class). */
 export function cardsOf(cls: string): [CardId, CardId] {
@@ -75,9 +79,9 @@ const labels = (n: number): string[] => {
 };
 
 export interface Mix { fold: number; call: number; raise: number; allin: number }
-export function decide(e: Engine, h: HandState, cls: string): { mix: Mix; source: string; situation: string; basis: string[]; rule?: string } {
+export function decide(e: Engine, h: HandState, cls: string, agent: BotAgent = agents[e]): { mix: Mix; source: string; situation: string; basis: string[]; rule?: string; to: number | null; legal: boolean } {
   const seat = h.toAct!;
-  const d = agents[e].decideSync(h, seat, cardsOf(cls), 150);
+  const d = agent.decideSync(h, seat, cardsOf(cls), 150);
   const mix: Mix = { fold: 0, call: 0, raise: 0, allin: 0 };
   const max = legalActions(h)!.maxRaiseTo;
   for (const c of d.candidates) {
@@ -85,7 +89,9 @@ export function decide(e: Engine, h: HandState, cls: string): { mix: Mix; source
     else if (c.action === 'call' || c.action === 'check') mix.call += c.freq;
     else if ((c.to ?? 0) >= max) mix.allin += c.freq; else mix.raise += c.freq;
   }
-  return { mix, source: d.preflop?.source ?? '?', situation: d.preflop?.situation ?? '?', basis: d.basis, rule: d.preflop?.rule };
+  const legal = d.candidates.every((c) => c.freq <= 1e-12 || !validateAction(h, { seat, kind: c.action, to: c.to }));
+  const r = d.candidates.filter((c) => (c.action === 'raise' || c.action === 'bet') && c.freq > 1e-12 && (c.to ?? 0) < max);
+  return { mix, source: d.preflop?.source ?? '?', situation: d.preflop?.situation ?? '?', basis: d.basis, rule: d.preflop?.rule, to: r.length ? r[0].to ?? null : null, legal };
 }
 
 const combos = (cls: string) => (cls.length === 2 ? 6 : cls[2] === 's' ? 4 : 12);

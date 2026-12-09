@@ -318,6 +318,21 @@ The items of §1.3.4 (large-open data, precedence, quarantine, medium stacks) fo
 All four are OFF-by-default flags with deterministic tests. P5-P7 (post-entry consistency, one pack per line,
 full-ring openers) follow. No promotion without a separate decision.
 
+#### 1.3.11 Phase 3.3B (2026-12-08): four preflop correction flags, all OFF
+
+[reports/PHASE_3_3B_PREFLOP_IMPLEMENTATION.md](../../reports/PHASE_3_3B_PREFLOP_IMPLEMENTATION.md).
+
+- **`multiwayBound`:** multiway calls by hand shape and price.
+- **`sizeGraded`:** graded responses to larger opens, with value / bluff 3-bets separated and no cliff.
+- **`mediumStackJam`:** no undesigned all-ins at 17-40bb.
+- **`smoothScale`:** continuous opponent ranges, and a positional fallback at full ring.
+
+All four were verified by deterministic 169-hand tables and a 3,354-state sweep: 0 unexpected changes, 0 illegal
+actions. No evaluator was used as evidence.
+
+**Next (on instruction), Phase 3.3C:** supervised release in the order P3, P4, P1, P2. Hero's answer to full-ring early
+openers (P7) and post-entry consistency (P5) remain open.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |

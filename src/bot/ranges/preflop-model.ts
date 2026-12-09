@@ -213,8 +213,21 @@ export function narrowRangeTo(r: Range, s: number): Range {
   return out;
 }
 
-/** Options of the opponent range estimate. smoothScale: Phase 3.2B candidate (scaleRangeSmooth instead of scaleRange). */
-export interface PreflopRangeOptions { smoothScale?: boolean }
+/**
+ * Options of the opponent range estimate (all off = the shipped behaviour).
+ *   smoothScale         scaleRangeSmooth instead of scaleRange for measured tendencies (Phase 3.2B candidate; Phase 3.3B
+ *                       flag `smoothScale` turns it on without `contextual`).
+ *   positionalFallback  Phase 3.3B (flag `smoothScale`): a line that responds to an opener seated earlier than any chart
+ *                       seat (more than 5 players behind, 7-10 handed) takes the nearest seat's chart range NARROWED in
+ *                       proportion to the opener's own opening width (openFraction(behind) / openFraction(5)), instead of
+ *                       switching to the percentile bands. Without it, a 9-handed button's modelled 3-bet range jumps from
+ *                       6.3% against an MP open (band) to 11.3% against an LJ open (chart) while the openers' widths differ
+ *                       by one point (14.5% / 15.5%). HEURISTIC approximation, stated in the range's source text.
+ */
+export interface PreflopRangeOptions { smoothScale?: boolean; positionalFallback?: boolean }
+
+/** Earliest seat (players left to act behind) the built-in 6-max packs describe. */
+export const EARLIEST_CHART_BEHIND = 5;
 
 export interface PreflopRangeEstimate { range: Range; line: PreflopLine; basis: 'precomputed-chart' | 'solver' | 'computed' | 'heuristic'; source: string }
 
@@ -237,10 +250,22 @@ export function opponentPreflopRange(h: HandState, seat: number, t: Tendencies =
     let m: SpotMatch | null = lib.find(q), note = '';
     // A chart made for "no caller in between" is still the nearest description when there were callers (stated).
     if (!m && map.scenario === 'vs-open' && line.callersBefore > 0) { m = lib.find({ ...q, callers: 0 }); note = `; APPROXIMATION: ${line.callersBefore} caller(s) acted before this player, the chart assumes none`; }
+    // Phase 3.3B (positionalFallback): an opener earlier than any chart seat. Use the nearest seat's chart, narrowed in
+    // proportion to the opener's own (narrower) opening width, so the modelled response moves continuously with seat.
+    let narrow = 1;
+    if (!m && opts.positionalFallback && line.facedBehind !== null && line.facedBehind > EARLIEST_CHART_BEHIND && map.scenario !== 'rfi' && map.scenario !== 'vs-limp') {
+      const q2 = { ...q, villainBehind: EARLIEST_CHART_BEHIND };
+      m = lib.find(q2) ?? (line.callersBefore > 0 && map.scenario === 'vs-open' ? lib.find({ ...q2, callers: 0 }) : null);
+      if (m) {
+        narrow = openFraction(line.facedBehind, players === 2) / openFraction(EARLIEST_CHART_BEHIND, players === 2);
+        note += `; APPROXIMATION (phase 3.3B positional fallback): the raiser has ${line.facedBehind} players behind, the earliest chart seat has ${EARLIEST_CHART_BEHIND}; that seat's range narrowed to ${(100 * narrow).toFixed(0)}% (opening widths ${(100 * openFraction(line.facedBehind, false)).toFixed(1)}% vs ${(100 * openFraction(EARLIEST_CHART_BEHIND, false)).toFixed(1)}%)`;
+      }
+    }
     if (m) {
       const w = lib.classWeights(m, map.actions);
       if (w.size > 0) {
-        const base = rangeFromClasses(w);
+        const base0 = rangeFromClasses(w);
+        const base = narrow < 1 ? narrowRangeTo(base0, narrow) : base0;
         const range = (opts.smoothScale ? scaleRangeSmooth : scaleRange)(base, map.knob === 'A' ? t.preflopAggression : t.looseness);
         return { range, line, basis: m.basisTag as PreflopRangeEstimate['basis'], source: lib.cite(m) + note };
       }

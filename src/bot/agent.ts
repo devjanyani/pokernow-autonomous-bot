@@ -179,7 +179,7 @@ export class BotAgent {
     const counts = tableCounts(h, heroSeat);
     const mode: Decision['mode'] = counts.headsUpTable ? 'heads-up-table' : counts.opponentsContesting <= 1 ? 'heads-up-pot' : 'multiway';
     const legacy = (h.street === 'preflop' ? this.preflopEngine : this.postflopEngine) === 'v1';
-    const { villains, heroPerceived } = buildTable(h, heroSeat, heroCards, this.profiles, this.exploitWeight, this.cache, legacy, this.library, { smoothScale: !legacy && this.corrections.contextual === true });
+    const { villains, heroPerceived } = buildTable(h, heroSeat, heroCards, this.profiles, this.exploitWeight, this.cache, legacy, this.library, { smoothScale: !legacy && (this.corrections.contextual === true || this.corrections.smoothScale === true), positionalFallback: !legacy && this.corrections.smoothScale === true });
     const rng = new Rng(hashSeed(this.seed, hashString(h.handId), h.events.length, heroSeat));
     const spot = analyseSpot(h, heroSeat, heroCards);
     return { la, counts, mode, villains, heroPerceived, rng, spot, legacy };

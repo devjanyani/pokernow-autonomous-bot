@@ -31,8 +31,8 @@ import { exploitNotes, PlayerProfile } from '../opponents/profile';
 import { multiwayEquity } from '../equity/equity';
 import { effectiveStack, HandState, legalActions, potTotal, seatOf } from '../table/engine';
 import { jamFraction, JAM_BEHIND_MULT, openFraction } from '../ranges/preflop-model';
-import { bandWeight, CLASS_BY_NAME, rangeFraction, toWeighted } from '../ranges/range';
-import type { Mix as LibMix, SpotQuery, StrategyLibrary } from './library/library';
+import { bandWeight, CLASS_BY_NAME, CLASS_ORDER, rangeFraction, toWeighted } from '../ranges/range';
+import type { Mix as LibMix, SpotMatch, SpotQuery, StrategyLibrary } from './library/library';
 import type { PreflopScenario as LibScenario } from './library/types';
 import { Candidate, EquitySummary, PreflopCoverage, PreflopSource } from './types';
 import { realizationFactor } from './postflop';
@@ -82,7 +82,56 @@ import { enteringRange, priceGate, rankInRange } from './preflop-contextual';
  *                     Charts used within their assumptions, all-in calls, short-stack, heads-up-table and unopened
  *                     branches are untouched.
  */
-export interface PreflopCorrections { consistentOpener?: boolean; chartSizes?: boolean; priceAware?: boolean; contextual?: boolean }
+/*
+ * Phase 3.3B corrections (reports/PHASE_3_3B_PREFLOP_IMPLEMENTATION.md), each OFF unless set; none sets another:
+ *   multiwayBound   facing one raise WITH callers, no chart (the band): calls only for hand shapes that play multiway
+ *                   (pairs, suited aces / broadways / connectors, other suited hands with a T+ card and a 5+ kicker only
+ *                   at cheap prices when closing the action, offsuit broadways), each against a price ceiling that
+ *                   depends on position, players still to act and callers, plus an implied-odds stack test for pairs and
+ *                   suited connectors; offsuit broadways must also sit inside the opener's and callers' ranges. Value
+ *                   squeezes (the band's raise share) are unchanged. No equity calculation.
+ *   sizeGraded      facing one raise WITHOUT callers (chart or band) larger than the size the data assumes (the opener's
+ *                   documented open size): value 3-bets kept; bluff 3-bets phased out linearly between 1x and 2x (their
+ *                   share becomes a call candidate);
+ *                   call candidates kept strongest-first for the fraction R = 1 - (p - p_ref) / (p_zero - p_ref) of the
+ *                   candidate set (p = price to call), pairs kept while the stack is 15x the call; 3-bet multiple reduced
+ *                   by 0.5 x log2(size / reference), never below 2.5. Never widens (smaller opens keep the chart).
+ *   mediumStackJam  17-40bb: a raise the commitment rule would turn into an all-in stays an all-in only for the value /
+ *                   re-jam band; from 25bb the rest of the raise share uses the largest non-committing raise (40% of the
+ *                   stack) when that is a real raise; otherwise (and always below 25bb) it calls when the price is at most
+ *                   30%, else folds (checks when free).
+ *   smoothScale     opponent ranges: continuous tendency scaling and a positional fallback for early openers
+ *                   (ranges/preflop-model.ts PreflopRangeOptions; wired in agent.ts).
+ * Order inside decidePreflop: branch mix -> multiwayBound / sizeGraded (disjoint states) -> [contextual, priceAware]
+ * -> legalisation -> mediumStackJam (replaces the commitment rule's conversion in its states). With `contextual` on, the
+ * first three are not applied (contextual owns those states); smoothScale composes with it.
+ */
+export interface PreflopCorrections {
+  consistentOpener?: boolean; chartSizes?: boolean; priceAware?: boolean; contextual?: boolean;
+  multiwayBound?: boolean; sizeGraded?: boolean; mediumStackJam?: boolean; smoothScale?: boolean;
+}
+
+const RANKS = '23456789TJQKA';
+/** Shape of a starting-hand class: pair, suitedness, high / low rank index (2 = 0 ... A = 12). */
+export function handShape(cls: string): { pair: boolean; suited: boolean; hi: number; lo: number } {
+  const hi = RANKS.indexOf(cls[0]), lo = RANKS.indexOf(cls[1]);
+  return { pair: cls.length === 2, suited: cls[2] === 's', hi, lo };
+}
+const R_T = RANKS.indexOf('T'), R_9 = RANKS.indexOf('9'), R_5 = RANKS.indexOf('5'), R_4 = RANKS.indexOf('4'), R_K = RANKS.indexOf('K'), R_A = RANKS.indexOf('A');
+/** Phase 3.3B multiwayBound categories (an engineering heuristic of multiway playability, not solver output). */
+export type MultiwayCategory = 'pair' | 'suited-strong' | 'suited-connector' | 'suited-other' | 'offsuit-broadway' | 'none';
+export function multiwayCategory(cls: string): MultiwayCategory {
+  const s = handShape(cls);
+  if (s.pair) return 'pair';
+  if (s.suited && (s.hi === R_A || s.lo >= R_T || (s.hi === R_K && s.lo >= R_9))) return 'suited-strong';
+  if (s.suited && s.hi - s.lo <= 2 && s.lo >= R_4) return 'suited-connector';
+  if (s.suited && s.hi >= R_T && s.lo >= R_5) return 'suited-other';
+  if (!s.suited && s.lo >= R_T) return 'offsuit-broadway';
+  return 'none';
+}
+/** Base price ceilings (equity share of the pot after the call) per category, before position adjustments. */
+export const MULTIWAY_PRICE: Record<Exclude<MultiwayCategory, 'none'>, number> = { pair: 0.30, 'suited-strong': 0.27, 'suited-connector': 0.26, 'suited-other': 0.20, 'offsuit-broadway': 0.25 };
+
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
@@ -205,6 +254,7 @@ export function decidePreflop(
     basis.push(`${m.basisTag}: ${library.cite(m)}${nearest}${extraNotes.length ? `; APPROXIMATION: ${extraNotes.join('; ')}` : ''}`);
     chartQuality = m.quality === 'exact' && !nearest && !extraNotes.length ? 'exact' : 'approximation';
     chartSize = m.spot.sizing?.raiseToBB ?? null;
+    lastMatch = m;
     return library.mixFor(m, heroCards);
   };
   const cellFor = (key: string, scenario: LibScenario, villainBehind?: number, extra: Partial<SpotQuery> = {}): Mix | null => {
@@ -215,6 +265,12 @@ export function decidePreflop(
 
   const mix: Mix = { fold: 0, call: 0, raise: 0, allin: 0 };
   let chartSize: number | null = null;
+  let sizeMult: number | null = null;
+  // Phase 3.3B: the spot that decided (for its class weights) and the band's limits, when a band decided.
+  let lastMatch: SpotMatch | null = null;
+  let band: { v: number; top: number } | null = null;
+  const notes33: string[] = [];
+  const new33 = !corrections.contextual;
   let raiseTo = la.minRaiseTo;
   let equity: EquitySummary | null = null;
   let callEv: number | null = null, callEvSe: number | null = null;
@@ -347,7 +403,79 @@ export function decidePreflop(
       mix.call = Math.max(0, inTop(cls, v + callW) - mix.raise);
       mix.fold = 1 - mix.raise - mix.call;
       priceBlind = true;
+      band = { v, top: v + callW };
       basis.push(`heuristic: vs ${opener!.pos!.label} ${library && limpers > 0 ? 'raise over limpers' : 'open'} (est. ${(100 * openerF).toFixed(0)}% range)${callersAfterRaise ? ` + ${callersAfterRaise} caller(s), squeeze sizing` : ''}: 3-bet top ${(100 * v).toFixed(1)}%, continue top ${(100 * (v + callW)).toFixed(0)}%`);
+    }
+    const open33 = new33 && !facingJam && effBB > 16 && !ctx.heroLimped && limpers === 0 && toCall > 0 && la.canCall;
+    // ---- Phase 3.3B multiwayBound: replaces the band's price-blind calls when the raise already has callers ----
+    if (corrections.multiwayBound && open33 && callersAfterRaise > 0 && !cell) {
+      const cat = multiwayCategory(cls);
+      const price = toCall / Math.max(1, pot + toCall);
+      const inPot = villains.filter((vm) => vm.line !== 'unacted' && !seatOf(h, vm.seat).folded);
+      const myOrder = hero.pos!.postflopOrder;
+      // In position: Hero acts after every player already in the pot and after every player still to act.
+      const ip = inPot.every((vm) => seatOf(h, vm.seat).pos!.postflopOrder < myOrder)
+        && villains.filter((vm) => vm.actsBehind && !vm.allIn).every((vm) => seatOf(h, vm.seat).pos!.postflopOrder < myOrder);
+      const stackAfter = Math.max(0, effectiveStack(h, heroSeat) - hero.streetCommit - toCall);
+      const odds = stackAfter / Math.max(1, toCall);
+      const ceiling = cat === 'none' ? 0 : MULTIWAY_PRICE[cat] + (behind === 0 ? 0.03 : 0) + (ip ? 0.02 : 0) - 0.015 * behind
+        + (cat === 'offsuit-broadway' ? 0 : Math.min(0.03, 0.01 * (callersAfterRaise - 1)));
+      let ok = cat !== 'none' && price <= ceiling + 1e-12, why = '';
+      // Other suited hands (K5s-K8s, Q5s-Q8s, J6s, ...) only when Hero closes the action (no squeeze risk behind).
+      if (ok && cat === 'suited-other' && behind > 0) { ok = false; why = 'other suited hands only when closing the action'; }
+      if (cat !== 'none' && !ok) why = `price above the ceiling`;
+      if (ok && (cat === 'pair' || cat === 'suited-connector') && odds < 12) { ok = false; why = `implied odds: ${odds.toFixed(1)}x the call behind, needs 12x`; }
+      if (cat === 'offsuit-broadway') {
+        const callerW = inPot.filter((vm) => vm.seat !== opener!.seat).map((vm) => rangeFraction(vm.range) + 0.05);
+        const w = clamp(Math.min(openerF, ...callerW), 0.05, 0.35);
+        // A hand in the top half of the narrowest range in the pot dominates rather than is dominated: +5 points of price.
+        if (!ok && pct <= 0.5 * w && price <= ceiling + 0.05 + 1e-12) { ok = true; why = `top half of the narrowest range in the pot (top ${(100 * w).toFixed(0)}%): ceiling +5 points`; }
+        else if (ok && pct > w) { ok = false; why = `offsuit hand outside the opener's / callers' ranges (top ${(100 * w).toFixed(0)}%)`; }
+      }
+      const raise = mix.raise + mix.allin;
+      mix.raise = raise; mix.allin = 0; mix.call = ok ? 1 - raise : 0; mix.fold = 1 - raise - mix.call;
+      notes33.push(`multiwayBound: ${callersAfterRaise} caller(s), price ${(100 * price).toFixed(1)}%; value squeeze share ${(100 * raise).toFixed(0)}% kept; ${cat === 'none' ? 'hand shape does not play multiway (weak offsuit or unconnected): no call' : `${cat} ceiling ${(100 * ceiling).toFixed(1)}% (${behind} to act behind${ip ? ', in position' : ''})${why ? `; ${why}` : ''}: ${ok ? 'call' : 'fold'}`}`);
+    }
+    // ---- Phase 3.3B sizeGraded: a single open larger than the size the data assumes ----
+    if (corrections.sizeGraded && open33 && callersAfterRaise === 0 && ((lastMatch as SpotMatch | null) || band)) {
+      const lm = lastMatch as SpotMatch | null;   // assigned inside lookup(); TS cannot see it
+      // Reference size: the opener's documented open size in the same pack (Greenline: 3bb UTG / MP / SB, 2.5bb CO / BTN),
+      // else the pack's stated open size, else 2.5bb (the band's assumption).
+      const openerRfi = lm && library ? library.find({ scenario: 'rfi', players: dealt.length, heroBehind: Math.min(opener!.pos!.behindPreflop, 5), effStackBB: effBB, anteBB: h.ante / bb }) : null;
+      const refBB = (openerRfi && openerRfi.pack === lm!.pack ? openerRfi.spot.sizing?.raiseToBB : undefined) ?? lm?.spot.sizing?.raiseToBB ?? lm?.pack.assumptions.openSizeBB ?? 2.5;
+      const sizeBB = h.currentBet / bb, ratioS = sizeBB / refBB;
+      if (ratioS > 1 + 1e-9) {
+        const pAct = toCall / (pot + toCall);
+        const refTo = refBB * bb, toCallRef = Math.max(0, refTo - hero.streetCommit), potRef = pot - h.currentBet + refTo;
+        const pRef = toCallRef / Math.max(1, potRef + toCallRef);
+        const pZero = Math.max(0.45, pRef + 0.08);
+        const R = clamp(1 - (pAct - pRef) / (pZero - pRef), 0, 1);
+        const valueTop = clamp(0.3 * openerF, 0.025, 0.12);
+        const keepBluff = clamp(2 - ratioS, 0, 1);
+        const stackAfter = Math.max(0, effectiveStack(h, heroSeat) - hero.streetCommit - toCall);
+        const pairOk = stackAfter / Math.max(1, toCall) >= 15 && pAct <= 0.4;
+        const cw = lm && library ? { call: library.classWeights(lm, ['call']), raise: library.classWeights(lm, ['raise', 'allin']) } : null;
+        const bd = band;
+        // Each class's mix in this spot (chart class weights, or the band's limits) -> its call-candidate share.
+        const candOf = (c: string): number => {
+          let call: number, raise: number;
+          if (cw) { call = cw.call.get(c) ?? 0; raise = cw.raise.get(c) ?? 0; }
+          else { raise = inTop(c, bd!.v); call = Math.max(0, inTop(c, bd!.top) - raise); }
+          return call + raise * (1 - inTop(c, valueTop)) * (1 - keepBluff);
+        };
+        // Strongest-first retention (equity ordering) over the candidate mass; pairs exempt while set-mining odds hold.
+        const pool = CLASS_ORDER.filter((c) => !(pairOk && c.name.length === 2)).map((c) => ({ name: c.name, w: c.combos * candOf(c.name) })).filter((x) => x.w > 1e-12);
+        let keep = R * pool.reduce((a, x) => a + x.w, 0), f = 0;
+        for (const x of pool) { const g = clamp(keep / x.w, 0, 1); if (x.name === cls) f = g; keep -= x.w * g; }
+        if (pairOk && cls.length === 2) f = 1;
+        const raiseShare = mix.raise + mix.allin, val = inTop(cls, valueTop);
+        const valueRaise = raiseShare * val, bluffRaise = raiseShare - valueRaise;
+        const cand = mix.call + bluffRaise * (1 - keepBluff);
+        mix.raise = valueRaise + bluffRaise * keepBluff; mix.allin = 0;
+        mix.call = cand * f; mix.fold = Math.max(0, 1 - mix.raise - mix.call);
+        sizeMult = Math.max(2.5, (hero.pos!.isSmallBlind || hero.pos!.isBigBlind ? 4 : 3) - 0.5 * Math.log2(ratioS));
+        notes33.push(`sizeGraded: open ${sizeBB.toFixed(1)}bb vs the ${refBB}bb the ${lm ? 'chart' : 'band'} assumes (${ratioS.toFixed(2)}x); price ${(100 * pAct).toFixed(1)}% vs ${(100 * pRef).toFixed(1)}%: calls kept strongest-first for ${(100 * R).toFixed(0)}% of the candidate set (this hand ${(100 * f).toFixed(0)}%${pairOk && cls.length === 2 ? ', pair kept: stack 15x the call' : ''}); value 3-bets (top ${(100 * valueTop).toFixed(1)}%) kept, bluff 3-bets kept ${(100 * keepBluff).toFixed(0)}%; 3-bet multiple ${sizeMult.toFixed(2)}x`);
+      }
     }
     // Evidence-gated exploit: 3-bet light against a player who demonstrably over-folds to 3-bets.
     const note = exploitNotes(profiles.get(opener!.playerId)).find((n) => n.id === 'overfold-3bet');
@@ -361,6 +489,7 @@ export function decidePreflop(
       raiseTo = h.currentBet * ((ip ? 3.6 : 4) + callersAfterRaise);
       notes.push(`3-bet size ${(ip ? 3.6 : 4) + callersAfterRaise}x (Greenline pages 6-7: 2.5bb open to 9bb in position, to 10bb out of position${callersAfterRaise ? '; +1x per caller as before' : ''})`);
     }
+    if (sizeMult !== null) raiseTo = h.currentBet * sizeMult;
   } else if (raises === 2) {
     const p6 = hero.pos!.chart6, r6 = lastRaiserSeat!.pos!.chart6;
     const cell = heroRaiseLevel !== 1 ? (library ? lookup('cold-4bet', lastRaiserSeat!.pos!.behindPreflop) : null)
@@ -515,7 +644,26 @@ export function decidePreflop(
   let to = Math.round(raiseTo / (bb >= 2 ? 1 : 0.01)) * (bb >= 2 ? 1 : 0.01);
   to = clamp(to, la.minRaiseTo || to, la.maxRaiseTo || to);
   // Commitment rule: a raise that puts in most of the stack is an all-in.
-  if (la.canRaise && to >= 0.45 * heroTotal) { mix.allin += mix.raise; mix.raise = 0; }
+  if (corrections.mediumStackJam && new33 && !hu && !facingJam && la.canRaise && to >= 0.45 * heroTotal && mix.raise > 1e-12 && effBB >= 17 - 1e-9 && effBB <= 40 + 1e-9) {
+    // ---- Phase 3.3B mediumStackJam: only intended jams stay all-ins ----
+    const jamW = Math.max(0.5 * jamFraction(effBB), raises === 0 ? 0.04 : raises === 1 ? clamp(0.3 * openerF, 0.025, 0.12) : 0.026);
+    const jamShare = inTop(cls, jamW);
+    const keepJam = mix.raise * jamShare;
+    const rest = mix.raise - keepJam;
+    const step = bb >= 2 ? 1 : 0.01;
+    const nc = Math.floor((0.4 * heroTotal) / step) * step;                    // largest non-committing raise-to
+    // Below 25bb a raise of 40% of the stack that then folds to a shove gives up too much: no non-committing raise.
+    const realRaise = effBB >= 25 - 1e-9 && la.minRaiseTo > 0 && nc >= la.minRaiseTo - 1e-9 && nc < la.maxRaiseTo && (h.currentBet <= bb || nc >= 2 * h.currentBet - 1e-9);
+    const asked = to;
+    mix.allin += keepJam;
+    // The source wanted to continue with this hand; when no non-committing raise is possible, it continues by calling at a
+    // price of at most 30% (an engineering bound, not a solved range), otherwise it folds.
+    const price3 = toCall / Math.max(1, pot + toCall);
+    const callRest = toCall > 0 && la.canCall && price3 <= 0.30 + 1e-12;
+    if (realRaise && rest > 1e-12) { mix.raise = rest; to = nc; }
+    else { mix.raise = 0; if (toCall === 0 || callRest) mix.call += rest; else mix.fold += rest; }
+    notes33.push(`mediumStackJam: at ${effBB.toFixed(0)}bb the raise to ${asked} would commit Hero; all-in kept only for the value / re-jam band (top ${(100 * jamW).toFixed(1)}%, this hand ${(100 * jamShare).toFixed(0)}%); the rest ${realRaise ? `raises to ${nc} (40% of the stack, not committing)` : `${toCall === 0 ? 'checks' : callRest ? `calls (price ${(100 * price3).toFixed(1)}% <= 30%)` : `folds (price ${(100 * price3).toFixed(1)}% > 30%)`} (${effBB < 25 ? 'below 25bb no raise-and-fold' : 'no non-committing raise exists'})`}`);
+  } else if (la.canRaise && to >= 0.45 * heroTotal) { mix.allin += mix.raise; mix.raise = 0; }
   const tot = mix.fold + mix.call + mix.raise + mix.allin;
   if (!(tot > 0)) { if (toCall === 0) mix.call = 1; else mix.fold = 1; }
   const norm = tot > 0 ? tot : 1;
@@ -542,6 +690,7 @@ export function decidePreflop(
   if (chartQuality !== null && source === 'heuristic') source = chartQuality === 'exact' ? 'chart' : 'chart-approx';
   for (const n of notes) basis.push(n.startsWith('price check') ? `phase 3.1c: ${n}` : `phase 3.1: ${n}`);
   for (const n of notes32) basis.push(`phase 3.2B [${rule}]: ${n}`);
+  for (const n of notes33) basis.push(`phase 3.3B ${n}`);
   const coverage: PreflopCoverage = { situation: ctx.situation, source, context: describePreflopContext(ctx), ctx, ...(rule ? { rule } : {}) };
   return { candidates, chosen, basis, adjustments, equity, evGap: gap, evGapSe: callEvSe, coverage };
 }

@@ -1,8 +1,37 @@
 # Development session log
 
+2026-12-08: Phase 3.3B, targeted preflop corrections, from `6350658` (flags OFF; 0.9.3).
+
+## Current state (checkpoint, Phase 3.3B)
+
+- **Report:** `reports/PHASE_3_3B_PREFLOP_IMPLEMENTATION.md`.
+- **Code:**
+  - `src/bot/strategy/preflop.ts`: flags `multiwayBound`, `sizeGraded`, `mediumStackJam`, `smoothScale`, plus
+    `multiwayCategory` / `MULTIWAY_PRICE`.
+  - `src/bot/ranges/preflop-model.ts`: `positionalFallback`.
+  - `src/bot/agent.ts`: wiring.
+  - Tools: `sim/bot/b33-preflop-compare.ts`; the a33 tool gained engines p1-p4 and all.
+  - Tests: `tests/bot/preflop-33b.test.ts` (25).
+- **Verified:**
+  - defaults unchanged;
+  - the flags are disjoint (only P1 + P4 interact, at full ring);
+  - `contextual` keeps ownership when on;
+  - every generated action is legal.
+- **Lessons:**
+  - A size grading that starts at a tolerance (1.25x) hides a step there. Start at the reference size.
+  - Category rules need a "closing the action" condition, or small-blind trash suited calls appear.
+  - Retaining hands by raw equity favours offsuit aces over suited broadways. A playability-adjusted order is the
+    obvious next refinement.
+
+## To resume
+
+Only on instruction: Phase 3.3C (supervised release candidates P3, P4, P1, P2; report §9).
+
+---
+
 2026-12-08: Phase 3.3A, preflop strategy audit, from `673678d` (audit only; 0.9.3).
 
-## Current state (checkpoint, Phase 3.3A)
+## Previous state (checkpoint, Phase 3.3A)
 
 - **Report:** `reports/PHASE_3_3A_PREFLOP_AUDIT.md`; data in `reports/PHASE_3_3A_AUDIT_DATA.json`.
 - **Code (measurement only):**
@@ -21,8 +50,7 @@
 
 ## To resume
 
-Only on instruction: Phase 3.3B (report §7: P1-P4 as four OFF-by-default flags, each with flipped audit tests and a
-before/after sensitivity table).
+(Phase 3.3B followed; see above.)
 
 ---
 

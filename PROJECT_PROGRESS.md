@@ -4,7 +4,28 @@ Last updated: 2026-12-05. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-12-08, Phase 3.3A: preflop strategy audit and range reconstruction plan; audit only)
+## Checkpoint (2026-12-08, Phase 3.3B: four preflop correction flags implemented, all OFF)
+
+- **Report:** [reports/PHASE_3_3B_PREFLOP_IMPLEMENTATION.md](reports/PHASE_3_3B_PREFLOP_IMPLEMENTATION.md); data in
+  [reports/PHASE_3_3B_COMPARISON_DATA.json](reports/PHASE_3_3B_COMPARISON_DATA.json).
+- **Code:** `PreflopCorrections` in `src/bot/strategy/preflop.ts` gains four flags. All default OFF; the extension never
+  sets them.
+  - **`multiwayBound` (P1):** multiway calls by hand shape and price ceiling. Q8o / K5o / A4o never call; 65s / 76s and
+    pairs call only at good prices with implied odds; value squeezes unchanged.
+  - **`sizeGraded` (P2):** responses graded by open size against the opener's documented size. BB vs BTN continue
+    53.2 / 45.7 / 35.1 / 23.1 / 15.5 / 11.8% at 2.5-10bb, no cliff. 76s no longer 3-bets 32bb vs 8bb.
+  - **`mediumStackJam` (P3):** at 17-40bb only value / re-jam hands go all-in; the rest raise non-committing (25bb+),
+    call (price ≤ 30%) or fold.
+  - **`smoothScale` (P4):** continuous opponent-range scaling, and a positional fallback for 7-10 handed early openers.
+- **Verification:**
+  - 25 new tests;
+  - full suite 1,439 / 1,439;
+  - a 3,354-state × 20-hand sweep per flag: 0 unexpected changes, 0 illegal actions, and the four flags together
+    change exactly the union of each alone.
+- **Next (on instruction, Phase 3.3C):** supervised release candidates in order P3, P4, P1, P2 (report §9).
+  - Review first: P2's raw-equity retention order and P1's large-open offsuit calls.
+
+## Previous checkpoint (2026-12-08, Phase 3.3A: preflop strategy audit and range reconstruction plan; audit only)
 
 - **Report:** [reports/PHASE_3_3A_PREFLOP_AUDIT.md](reports/PHASE_3_3A_PREFLOP_AUDIT.md); data in
   [reports/PHASE_3_3A_AUDIT_DATA.json](reports/PHASE_3_3A_AUDIT_DATA.json).
