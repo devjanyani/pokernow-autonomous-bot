@@ -238,7 +238,7 @@ function cls(c: [CardId, CardId]): string {
   const hi = Math.max(r1, r2), lo = Math.min(r1, r2);
   return hi === lo ? R[hi] + R[lo] : R[hi] + R[lo] + (s1 === s2 ? 's' : 'o');
 }
-function negativeAction(e: EngineId, v: PolicyView): { kind: 'fold' | 'check' | 'call' | 'raise' | 'bet'; to?: number } {
+export function negativeAction(e: EngineId, v: PolicyView): { kind: 'fold' | 'check' | 'call' | 'raise' | 'bet'; to?: number } {
   const la = v.la;
   const passive = { kind: (la.canCheck ? 'check' : 'call') as 'check' | 'call' };
   if (e === 'neg-fold') return la.canCheck ? { kind: 'check' } : { kind: 'fold' };

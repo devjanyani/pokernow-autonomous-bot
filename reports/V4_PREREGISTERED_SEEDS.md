@@ -239,3 +239,19 @@ The 3.2E seeds 40044 and 39544 are spent and are not reused for admission. Pilot
   by only 3.2 ± 1.3bb/100.
 - **43301 and 43401 remain unused**, reserved for a future formal admission run that needs separate authorisation.
 - Held-out seeds 37036-37045 untouched. See `reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md`.
+
+## Phase 3.2G (written 2026-12-08, before any Phase 3.2G registered run)
+
+Decision-point counterfactual evaluator (`src/bot/sim/counterfactual.ts`). No candidate is run: `contextual` is not
+evaluated on any of these seeds. All are fresh: checked against this file, the reports and the sim/test sources, and
+outside the reserved 41000-41999 block.
+
+| Use | Seed | Size | Status |
+|---|---|---|---|
+| Fixture capture: version 2 six-max self-play at 100bb, Hero v2 seed 7, opponents v2 seeds 500-504, no profile learning | 44101 | 1,000 hands | to run once |
+| Plan: constructed poor-action fixtures, draw of the 60 `neg-nit` fixtures | 44201 | – | to run once |
+| Toy bias / coverage replications | 44301 | 200 replications per toy and mode | to run once |
+| 3.2F formal adaptive admission, ranges 1 and 2 | 43301, 43401 | – | **still reserved, not used by 3.2G** (registered for a different experiment) |
+| Held-out | 37036-37045 | – | reserved; not touched |
+
+Development smoke runs used seeds 1 and 2 only. Protocol and criteria: `reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md` §0.
