@@ -1,0 +1,2856 @@
+{
+ "phase": "3.3A",
+ "generated": "2026-12-08",
+ "tool": "sim/bot/a33-preflop-audit.ts",
+ "coverageStates": 3354,
+ "coverage": {
+  "2|15|unopened": {
+   "hu-chart": 1
+  },
+  "2|15|limp": {
+   "heuristic": 1
+  },
+  "2|15|open": {
+   "heuristic": 1
+  },
+  "2|15|3bet": {
+   "computed": 1
+  },
+  "2|15|4bet": {
+   "computed": 1
+  },
+  "2|25|unopened": {
+   "hu-chart": 1
+  },
+  "2|25|limp": {
+   "heuristic": 1
+  },
+  "2|25|open": {
+   "hu-chart": 1
+  },
+  "2|25|3bet": {
+   "hu-chart": 1
+  },
+  "2|25|4bet": {
+   "computed": 1
+  },
+  "2|40|unopened": {
+   "hu-chart": 1
+  },
+  "2|40|limp": {
+   "heuristic": 1
+  },
+  "2|40|open": {
+   "hu-chart": 1
+  },
+  "2|40|3bet": {
+   "hu-chart": 1
+  },
+  "2|40|4bet": {
+   "computed": 1
+  },
+  "2|60|unopened": {
+   "hu-chart": 1
+  },
+  "2|60|limp": {
+   "heuristic": 1
+  },
+  "2|60|open": {
+   "hu-chart": 1
+  },
+  "2|60|3bet": {
+   "hu-chart": 1
+  },
+  "2|60|4bet": {
+   "hu-chart": 1
+  },
+  "2|100|unopened": {
+   "hu-chart": 1
+  },
+  "2|100|limp": {
+   "heuristic": 1
+  },
+  "2|100|open": {
+   "hu-chart": 1
+  },
+  "2|100|3bet": {
+   "hu-chart": 1
+  },
+  "2|100|4bet": {
+   "hu-chart": 1
+  },
+  "2|200|unopened": {
+   "hu-chart": 1
+  },
+  "2|200|limp": {
+   "heuristic": 1
+  },
+  "2|200|open": {
+   "hu-chart": 1
+  },
+  "2|200|3bet": {
+   "hu-chart": 1
+  },
+  "2|200|4bet": {
+   "hu-chart": 1
+  },
+  "6|15|unopened": {
+   "chart-approx": 5
+  },
+  "6|15|limp": {
+   "chart-approx": 5
+  },
+  "6|15|open": {
+   "heuristic": 15
+  },
+  "6|15|open+caller": {
+   "heuristic": 10
+  },
+  "6|15|3bet": {
+   "computed": 15
+  },
+  "6|15|flat-then-3bet": {
+   "computed": 10
+  },
+  "6|15|cold-3bet": {
+   "computed": 10
+  },
+  "6|15|4bet": {
+   "computed": 15
+  },
+  "6|25|unopened": {
+   "chart-approx": 5
+  },
+  "6|25|limp": {
+   "chart-approx": 5
+  },
+  "6|25|open": {
+   "chart-approx": 14,
+   "heuristic": 1
+  },
+  "6|25|open+caller": {
+   "heuristic": 10
+  },
+  "6|25|3bet": {
+   "chart-approx": 14,
+   "computed": 1
+  },
+  "6|25|flat-then-3bet": {
+   "computed": 10
+  },
+  "6|25|cold-3bet": {
+   "heuristic": 10
+  },
+  "6|25|4bet": {
+   "computed": 15
+  },
+  "6|40|unopened": {
+   "chart-approx": 5
+  },
+  "6|40|limp": {
+   "chart-approx": 5
+  },
+  "6|40|open": {
+   "chart-approx": 14,
+   "heuristic": 1
+  },
+  "6|40|open+caller": {
+   "heuristic": 10
+  },
+  "6|40|3bet": {
+   "chart-approx": 15
+  },
+  "6|40|flat-then-3bet": {
+   "heuristic": 10
+  },
+  "6|40|cold-3bet": {
+   "heuristic": 10
+  },
+  "6|40|4bet": {
+   "chart-approx": 4,
+   "computed": 9,
+   "heuristic": 2
+  },
+  "6|60|unopened": {
+   "chart": 5
+  },
+  "6|60|limp": {
+   "chart": 5
+  },
+  "6|60|open": {
+   "chart": 14,
+   "heuristic": 1
+  },
+  "6|60|open+caller": {
+   "heuristic": 10
+  },
+  "6|60|3bet": {
+   "chart": 15
+  },
+  "6|60|flat-then-3bet": {
+   "heuristic": 10
+  },
+  "6|60|cold-3bet": {
+   "heuristic": 10
+  },
+  "6|60|4bet": {
+   "chart": 13,
+   "heuristic": 2
+  },
+  "6|100|unopened": {
+   "chart": 5
+  },
+  "6|100|limp": {
+   "chart": 5
+  },
+  "6|100|open": {
+   "chart": 14,
+   "heuristic": 1
+  },
+  "6|100|open+caller": {
+   "heuristic": 10
+  },
+  "6|100|3bet": {
+   "chart": 15
+  },
+  "6|100|flat-then-3bet": {
+   "heuristic": 10
+  },
+  "6|100|cold-3bet": {
+   "heuristic": 10
+  },
+  "6|100|4bet": {
+   "chart": 13,
+   "heuristic": 2
+  },
+  "6|200|unopened": {
+   "chart-approx": 5
+  },
+  "6|200|limp": {
+   "chart-approx": 5
+  },
+  "6|200|open": {
+   "chart-approx": 14,
+   "heuristic": 1
+  },
+  "6|200|open+caller": {
+   "heuristic": 10
+  },
+  "6|200|3bet": {
+   "chart-approx": 15
+  },
+  "6|200|flat-then-3bet": {
+   "heuristic": 10
+  },
+  "6|200|cold-3bet": {
+   "heuristic": 10
+  },
+  "6|200|4bet": {
+   "chart-approx": 13,
+   "heuristic": 2
+  },
+  "9|15|unopened": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|15|limp": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|15|open": {
+   "heuristic": 36
+  },
+  "9|15|open+caller": {
+   "heuristic": 28
+  },
+  "9|15|3bet": {
+   "computed": 36
+  },
+  "9|15|flat-then-3bet": {
+   "computed": 28
+  },
+  "9|15|cold-3bet": {
+   "computed": 28
+  },
+  "9|15|4bet": {
+   "computed": 36
+  },
+  "9|25|unopened": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|25|limp": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|25|open": {
+   "heuristic": 7,
+   "chart-approx": 29
+  },
+  "9|25|open+caller": {
+   "heuristic": 28
+  },
+  "9|25|3bet": {
+   "heuristic": 21,
+   "chart-approx": 14,
+   "computed": 1
+  },
+  "9|25|flat-then-3bet": {
+   "computed": 28
+  },
+  "9|25|cold-3bet": {
+   "heuristic": 28
+  },
+  "9|25|4bet": {
+   "computed": 36
+  },
+  "9|40|unopened": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|40|limp": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|40|open": {
+   "heuristic": 7,
+   "chart-approx": 29
+  },
+  "9|40|open+caller": {
+   "heuristic": 28
+  },
+  "9|40|3bet": {
+   "heuristic": 21,
+   "chart-approx": 15
+  },
+  "9|40|flat-then-3bet": {
+   "heuristic": 28
+  },
+  "9|40|cold-3bet": {
+   "heuristic": 28
+  },
+  "9|40|4bet": {
+   "heuristic": 8,
+   "chart-approx": 13,
+   "computed": 15
+  },
+  "9|60|unopened": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|60|limp": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|60|open": {
+   "heuristic": 7,
+   "chart-approx": 29
+  },
+  "9|60|open+caller": {
+   "heuristic": 28
+  },
+  "9|60|3bet": {
+   "heuristic": 21,
+   "chart-approx": 15
+  },
+  "9|60|flat-then-3bet": {
+   "heuristic": 28
+  },
+  "9|60|cold-3bet": {
+   "heuristic": 28
+  },
+  "9|60|4bet": {
+   "heuristic": 8,
+   "chart-approx": 28
+  },
+  "9|100|unopened": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|100|limp": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|100|open": {
+   "heuristic": 7,
+   "chart-approx": 29
+  },
+  "9|100|open+caller": {
+   "heuristic": 28
+  },
+  "9|100|3bet": {
+   "heuristic": 21,
+   "chart-approx": 15
+  },
+  "9|100|flat-then-3bet": {
+   "heuristic": 28
+  },
+  "9|100|cold-3bet": {
+   "heuristic": 28
+  },
+  "9|100|4bet": {
+   "heuristic": 8,
+   "chart-approx": 28
+  },
+  "9|200|unopened": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|200|limp": {
+   "heuristic": 3,
+   "chart-approx": 5
+  },
+  "9|200|open": {
+   "heuristic": 7,
+   "chart-approx": 29
+  },
+  "9|200|open+caller": {
+   "heuristic": 28
+  },
+  "9|200|3bet": {
+   "heuristic": 21,
+   "chart-approx": 15
+  },
+  "9|200|flat-then-3bet": {
+   "heuristic": 28
+  },
+  "9|200|cold-3bet": {
+   "heuristic": 28
+  },
+  "9|200|4bet": {
+   "heuristic": 8,
+   "chart-approx": 28
+  },
+  "10|15|unopened": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|15|limp": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|15|open": {
+   "heuristic": 45
+  },
+  "10|15|open+caller": {
+   "heuristic": 36
+  },
+  "10|15|3bet": {
+   "computed": 45
+  },
+  "10|15|flat-then-3bet": {
+   "computed": 36
+  },
+  "10|15|cold-3bet": {
+   "computed": 36
+  },
+  "10|15|4bet": {
+   "computed": 45
+  },
+  "10|25|unopened": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|25|limp": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|25|open": {
+   "heuristic": 11,
+   "chart-approx": 34
+  },
+  "10|25|open+caller": {
+   "heuristic": 36
+  },
+  "10|25|3bet": {
+   "heuristic": 30,
+   "chart-approx": 14,
+   "computed": 1
+  },
+  "10|25|flat-then-3bet": {
+   "computed": 36
+  },
+  "10|25|cold-3bet": {
+   "heuristic": 36
+  },
+  "10|25|4bet": {
+   "computed": 45
+  },
+  "10|40|unopened": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|40|limp": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|40|open": {
+   "heuristic": 11,
+   "chart-approx": 34
+  },
+  "10|40|open+caller": {
+   "heuristic": 36
+  },
+  "10|40|3bet": {
+   "heuristic": 30,
+   "chart-approx": 15
+  },
+  "10|40|flat-then-3bet": {
+   "heuristic": 36
+  },
+  "10|40|cold-3bet": {
+   "heuristic": 36
+  },
+  "10|40|4bet": {
+   "heuristic": 12,
+   "chart-approx": 16,
+   "computed": 17
+  },
+  "10|60|unopened": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|60|limp": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|60|open": {
+   "heuristic": 11,
+   "chart-approx": 34
+  },
+  "10|60|open+caller": {
+   "heuristic": 36
+  },
+  "10|60|3bet": {
+   "heuristic": 30,
+   "chart-approx": 15
+  },
+  "10|60|flat-then-3bet": {
+   "heuristic": 36
+  },
+  "10|60|cold-3bet": {
+   "heuristic": 36
+  },
+  "10|60|4bet": {
+   "heuristic": 12,
+   "chart-approx": 33
+  },
+  "10|100|unopened": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|100|limp": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|100|open": {
+   "heuristic": 11,
+   "chart-approx": 34
+  },
+  "10|100|open+caller": {
+   "heuristic": 36
+  },
+  "10|100|3bet": {
+   "heuristic": 30,
+   "chart-approx": 15
+  },
+  "10|100|flat-then-3bet": {
+   "heuristic": 36
+  },
+  "10|100|cold-3bet": {
+   "heuristic": 36
+  },
+  "10|100|4bet": {
+   "heuristic": 12,
+   "chart-approx": 33
+  },
+  "10|200|unopened": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|200|limp": {
+   "heuristic": 4,
+   "chart-approx": 5
+  },
+  "10|200|open": {
+   "heuristic": 11,
+   "chart-approx": 34
+  },
+  "10|200|open+caller": {
+   "heuristic": 36
+  },
+  "10|200|3bet": {
+   "heuristic": 30,
+   "chart-approx": 15
+  },
+  "10|200|flat-then-3bet": {
+   "heuristic": 36
+  },
+  "10|200|cold-3bet": {
+   "heuristic": 36
+  },
+  "10|200|4bet": {
+   "heuristic": 12,
+   "chart-approx": 33
+  }
+ },
+ "frequency": {
+  "seeds": {
+   "6-max": 45107,
+   "9-max": 45110
+  },
+  "hands": 600,
+  "counts": {
+   "6-max": {
+    "unopened|chart": 336,
+    "facing-open|heuristic": 9,
+    "cold-facing-3bet|heuristic": 40,
+    "facing-open|chart": 195,
+    "facing-3bet|chart": 31,
+    "facing-4bet|computed": 2,
+    "facing-4bet|heuristic": 1,
+    "facing-4bet|chart": 2,
+    "facing-open-callers|heuristic": 2,
+    "cold-facing-4bet-plus|heuristic": 3
+   },
+   "9-max": {
+    "unopened|chart-approx": 151,
+    "facing-open|heuristic": 56,
+    "unopened|heuristic": 175,
+    "cold-facing-3bet|heuristic": 34,
+    "facing-open|chart-approx": 169,
+    "facing-3bet|chart-approx": 19,
+    "facing-3bet|heuristic": 12,
+    "facing-open-callers|heuristic": 7,
+    "facing-4bet|heuristic": 1,
+    "facing-4bet|chart-approx": 1,
+    "cold-facing-4bet-plus|heuristic": 1
+   }
+  }
+ },
+ "sensitivity": {
+  "bbVsBtnSize": [
+   {
+    "size": 2,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   },
+   {
+    "size": 2.5,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   },
+   {
+    "size": 3,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   },
+   {
+    "size": 4,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.3152337858220211,
+     "call": 0.22473604826546004,
+     "raise": 0.09049773755656108,
+     "allin": 0
+    }
+   },
+   {
+    "size": 5,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.22021116138763197,
+     "call": 0.1297134238310709,
+     "raise": 0.09049773755656108,
+     "allin": 0
+    }
+   },
+   {
+    "size": 6,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.19004524886877827,
+     "call": 0.09954751131221719,
+     "raise": 0.09049773755656108,
+     "allin": 0
+    }
+   },
+   {
+    "size": 8,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.1191553544494721,
+     "call": 0.02865761689291101,
+     "raise": 0.09049773755656108,
+     "allin": 0
+    }
+   },
+   {
+    "size": 10,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.10708898944193061,
+     "call": 0.016591251885369532,
+     "raise": 0.09049773755656108,
+     "allin": 0
+    }
+   }
+  ],
+  "bbVsUtgSize": [
+   {
+    "size": 2,
+    "v2": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    }
+   },
+   {
+    "size": 2.5,
+    "v2": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    }
+   },
+   {
+    "size": 3,
+    "v2": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    }
+   },
+   {
+    "size": 4,
+    "v2": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.10256410256410256,
+     "call": 0.06919306184012067,
+     "raise": 0.0333710407239819,
+     "allin": 0
+    }
+   },
+   {
+    "size": 5,
+    "v2": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.07088989441930618,
+     "call": 0.03751885369532428,
+     "raise": 0.0333710407239819,
+     "allin": 0
+    }
+   },
+   {
+    "size": 6,
+    "v2": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.06334841628959276,
+     "call": 0.02997737556561086,
+     "raise": 0.0333710407239819,
+     "allin": 0
+    }
+   },
+   {
+    "size": 8,
+    "v2": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.042232277526395176,
+     "call": 0.008861236802413276,
+     "raise": 0.0333710407239819,
+     "allin": 0
+    }
+   },
+   {
+    "size": 10,
+    "v2": {
+     "cont": 0.248868778280543,
+     "call": 0.1779788838612368,
+     "raise": 0.07088989441930618,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.03469079939668175,
+     "call": 0.0013197586726998514,
+     "raise": 0.0333710407239819,
+     "allin": 0
+    }
+   }
+  ],
+  "btnVsCoSize": [
+   {
+    "size": 2,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "size": 2.5,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "size": 3,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "size": 4,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.08597285067873303,
+     "call": 0.009917043740573162,
+     "raise": 0.07605580693815986,
+     "allin": 0
+    }
+   },
+   {
+    "size": 5,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.07993966817496229,
+     "call": 0.0038838612368024238,
+     "raise": 0.07605580693815986,
+     "allin": 0
+    }
+   },
+   {
+    "size": 6,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.07960030165912517,
+     "call": 0.003544494720965308,
+     "raise": 0.07605580693815986,
+     "allin": 0
+    }
+   },
+   {
+    "size": 8,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.07605580693815986,
+     "call": 0,
+     "raise": 0.07605580693815986,
+     "allin": 0
+    }
+   },
+   {
+    "size": 10,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.07605580693815986,
+     "call": 0,
+     "raise": 0.07605580693815986,
+     "allin": 0
+    }
+   }
+  ],
+  "bbVsCoCallers": [
+   {
+    "size": 2.5,
+    "noCaller": {
+     "v2": {
+      "cont": 0.3273001508295626,
+      "call": 0.22624434389140272,
+      "raise": 0.10105580693815988,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.3273001508295626,
+      "call": 0.22624434389140272,
+      "raise": 0.10105580693815988,
+      "allin": 0
+     }
+    },
+    "btnCaller": {
+     "v2": {
+      "cont": 0.496365007541478,
+      "call": 0.43301659125188524,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.3273001508295626,
+      "call": 0.26395173453996984,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     }
+    },
+    "twoCallers": {
+     "v2": {
+      "cont": 0.5484803921568627,
+      "call": 0.48513197586726997,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.28205128205128205,
+      "call": 0.2187028657616893,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     }
+    }
+   },
+   {
+    "size": 4,
+    "noCaller": {
+     "v2": {
+      "cont": 0.3273001508295626,
+      "call": 0.22624434389140272,
+      "raise": 0.10105580693815988,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.1975867269984917,
+      "call": 0.1391025641025641,
+      "raise": 0.05848416289592759,
+      "allin": 0
+     }
+    },
+    "btnCaller": {
+     "v2": {
+      "cont": 0.496365007541478,
+      "call": 0.43301659125188524,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.10256410256410256,
+      "call": 0.0392156862745098,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     }
+    },
+    "twoCallers": {
+     "v2": {
+      "cont": 0.5484803921568627,
+      "call": 0.48513197586726997,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.08446455505279035,
+      "call": 0.021116138763197588,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     }
+    }
+   },
+   {
+    "size": 6,
+    "noCaller": {
+     "v2": {
+      "cont": 0.3273001508295626,
+      "call": 0.22624434389140272,
+      "raise": 0.10105580693815988,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.12066365007541478,
+      "call": 0.062179487179487195,
+      "raise": 0.05848416289592759,
+      "allin": 0
+     }
+    },
+    "btnCaller": {
+     "v2": {
+      "cont": 0.496365007541478,
+      "call": 0.43301659125188524,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.06787330316742081,
+      "call": 0.004524886877828055,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     }
+    },
+    "twoCallers": {
+     "v2": {
+      "cont": 0.5484803921568627,
+      "call": 0.48513197586726997,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.06787330316742081,
+      "call": 0.004524886877828055,
+      "raise": 0.06334841628959276,
+      "allin": 0
+     }
+    }
+   }
+  ],
+  "nineBbVsUtgCallers": [
+   {
+    "size": 3,
+    "noCaller": {
+     "v2": {
+      "cont": 0.248868778280543,
+      "call": 0.1779788838612368,
+      "raise": 0.07088989441930618,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.248868778280543,
+      "call": 0.1779788838612368,
+      "raise": 0.07088989441930618,
+      "allin": 0
+     }
+    },
+    "oneCaller": {
+     "v2": {
+      "cont": 0.283944588989442,
+      "call": 0.26025733408748125,
+      "raise": 0.023687254901960796,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.11764705882352941,
+      "call": 0.09395980392156862,
+      "raise": 0.023687254901960796,
+      "allin": 0
+     }
+    }
+   },
+   {
+    "size": 6,
+    "noCaller": {
+     "v2": {
+      "cont": 0.248868778280543,
+      "call": 0.1779788838612368,
+      "raise": 0.07088989441930618,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.05128205128205128,
+      "call": 0.02564102564102564,
+      "raise": 0.02564102564102564,
+      "allin": 0
+     }
+    },
+    "oneCaller": {
+     "v2": {
+      "cont": 0.283944588989442,
+      "call": 0.26025733408748125,
+      "raise": 0.023687254901960796,
+      "allin": 0
+     },
+     "ctx": {
+      "cont": 0.030165912518853696,
+      "call": 0.006478657616892899,
+      "raise": 0.023687254901960796,
+      "allin": 0
+     }
+    }
+   }
+  ],
+  "btnVsCoStack": [
+   {
+    "stack": 20,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 25,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 30,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 40,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 60,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 100,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 200,
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   }
+  ],
+  "bbVsBtnStack": [
+   {
+    "stack": 20,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0,
+     "allin": 0.138763197586727
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.4419306184012066,
+     "raise": 0,
+     "allin": 0.09049773755656108
+    }
+   },
+   {
+    "stack": 25,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 30,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 40,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 60,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 100,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 200,
+    "v2": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.5324283559577677,
+     "call": 0.3936651583710407,
+     "raise": 0.138763197586727,
+     "allin": 0
+    }
+   }
+  ],
+  "rfiStack": [
+   {
+    "stack": 20,
+    "utg": {
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    "btn": {
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 25,
+    "utg": {
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    "btn": {
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 30,
+    "utg": {
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    "btn": {
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 40,
+    "utg": {
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    "btn": {
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 60,
+    "utg": {
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    "btn": {
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 100,
+    "utg": {
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    "btn": {
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    }
+   },
+   {
+    "stack": 200,
+    "utg": {
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    "btn": {
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    }
+   }
+  ],
+  "rfi": {
+   "6": [
+    {
+     "seat": "UTG",
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    {
+     "seat": "HJ",
+     "cont": 0.193815987933635,
+     "call": 0,
+     "raise": 0.193815987933635,
+     "allin": 0
+    },
+    {
+     "seat": "CO",
+     "cont": 0.277526395173454,
+     "call": 0,
+     "raise": 0.277526395173454,
+     "allin": 0
+    },
+    {
+     "seat": "BTN",
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    },
+    {
+     "seat": "SB",
+     "cont": 0.4298642533936652,
+     "call": 0,
+     "raise": 0.4298642533936652,
+     "allin": 0
+    }
+   ],
+   "9": [
+    {
+     "seat": "UTG",
+     "cont": 0.10999999999999999,
+     "call": 0,
+     "raise": 0.10999999999999999,
+     "allin": 0
+    },
+    {
+     "seat": "UTG+1",
+     "cont": 0.125,
+     "call": 0,
+     "raise": 0.125,
+     "allin": 0
+    },
+    {
+     "seat": "MP",
+     "cont": 0.14500000000000002,
+     "call": 0,
+     "raise": 0.14500000000000002,
+     "allin": 0
+    },
+    {
+     "seat": "LJ",
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    {
+     "seat": "HJ",
+     "cont": 0.193815987933635,
+     "call": 0,
+     "raise": 0.193815987933635,
+     "allin": 0
+    },
+    {
+     "seat": "CO",
+     "cont": 0.277526395173454,
+     "call": 0,
+     "raise": 0.277526395173454,
+     "allin": 0
+    },
+    {
+     "seat": "BTN",
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    },
+    {
+     "seat": "SB",
+     "cont": 0.4298642533936652,
+     "call": 0,
+     "raise": 0.4298642533936652,
+     "allin": 0
+    }
+   ],
+   "10": [
+    {
+     "seat": "UTG",
+     "cont": 0.10000000000000002,
+     "call": 0,
+     "raise": 0.10000000000000002,
+     "allin": 0
+    },
+    {
+     "seat": "UTG+1",
+     "cont": 0.10999999999999999,
+     "call": 0,
+     "raise": 0.10999999999999999,
+     "allin": 0
+    },
+    {
+     "seat": "UTG+2",
+     "cont": 0.125,
+     "call": 0,
+     "raise": 0.125,
+     "allin": 0
+    },
+    {
+     "seat": "MP",
+     "cont": 0.14500000000000002,
+     "call": 0,
+     "raise": 0.14500000000000002,
+     "allin": 0
+    },
+    {
+     "seat": "LJ",
+     "cont": 0.1546003016591252,
+     "call": 0,
+     "raise": 0.1546003016591252,
+     "allin": 0
+    },
+    {
+     "seat": "HJ",
+     "cont": 0.193815987933635,
+     "call": 0,
+     "raise": 0.193815987933635,
+     "allin": 0
+    },
+    {
+     "seat": "CO",
+     "cont": 0.277526395173454,
+     "call": 0,
+     "raise": 0.277526395173454,
+     "allin": 0
+    },
+    {
+     "seat": "BTN",
+     "cont": 0.4479638009049774,
+     "call": 0,
+     "raise": 0.4479638009049774,
+     "allin": 0
+    },
+    {
+     "seat": "SB",
+     "cont": 0.4298642533936652,
+     "call": 0,
+     "raise": 0.4298642533936652,
+     "allin": 0
+    }
+   ]
+  },
+  "nineBtnVsOpener": [
+   {
+    "opener": "UTG",
+    "v2": {
+     "cont": 0.11312217194570136,
+     "call": 0,
+     "raise": 0.11312217194570136,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.11312217194570136,
+     "call": 0,
+     "raise": 0.11312217194570136,
+     "allin": 0
+    }
+   },
+   {
+    "opener": "UTG+1",
+    "v2": {
+     "cont": 0.11312217194570136,
+     "call": 0,
+     "raise": 0.11312217194570136,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.11312217194570136,
+     "call": 0,
+     "raise": 0.11312217194570136,
+     "allin": 0
+    }
+   },
+   {
+    "opener": "MP",
+    "v2": {
+     "cont": 0.11312217194570136,
+     "call": 0,
+     "raise": 0.11312217194570136,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.11312217194570136,
+     "call": 0,
+     "raise": 0.11312217194570136,
+     "allin": 0
+    }
+   },
+   {
+    "opener": "LJ",
+    "v2": {
+     "cont": 0.11312217194570136,
+     "call": 0,
+     "raise": 0.11312217194570136,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.11312217194570136,
+     "call": 0,
+     "raise": 0.11312217194570136,
+     "allin": 0
+    }
+   },
+   {
+    "opener": "HJ",
+    "v2": {
+     "cont": 0.17043740573152338,
+     "call": 0,
+     "raise": 0.17043740573152338,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.17043740573152338,
+     "call": 0,
+     "raise": 0.17043740573152338,
+     "allin": 0
+    }
+   },
+   {
+    "opener": "CO",
+    "v2": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.2616892911010558,
+     "call": 0,
+     "raise": 0.2616892911010558,
+     "allin": 0
+    }
+   }
+  ],
+  "flatThenSqueeze9": {
+   "entering": {
+    "v2": {
+     "cont": 0.09276018099547512,
+     "call": 0.0022624434389140274,
+     "raise": 0.09049773755656108,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0.09276018099547512,
+     "call": 0.0022624434389140274,
+     "raise": 0.09049773755656108,
+     "allin": 0
+    },
+    "flatClassesV2": 1,
+    "flatClassesCtx": 1
+   },
+   "squeezed": {
+    "v2": {
+     "cont": 0,
+     "call": 0,
+     "raise": 0,
+     "allin": 0
+    },
+    "ctx": {
+     "cont": 0,
+     "call": 0,
+     "raise": 0,
+     "allin": 0
+    }
+   }
+  },
+  "openThenSqueeze6": {
+   "openWidth": {
+    "cont": 0.4479638009049774,
+    "call": 0,
+    "raise": 0.4479638009049774,
+    "allin": 0
+   },
+   "squeezed": {
+    "v2": {
+     "cont": 0.41414141414141414,
+     "call": 0.31313131313131315,
+     "raise": 0.03367003367003367,
+     "allin": 0.06734006734006734
+    },
+    "ctx": {
+     "cont": 0.10101010101010101,
+     "call": 0,
+     "raise": 0.10101010101010101,
+     "allin": 0
+    }
+   },
+   "headsUp3bet": {
+    "v2": {
+     "cont": 0.41414141414141414,
+     "call": 0.31313131313131315,
+     "raise": 0.03367003367003367,
+     "allin": 0.06734006734006734
+    },
+    "ctx": {
+     "cont": 0.41414141414141414,
+     "call": 0.31313131313131315,
+     "raise": 0.03367003367003367,
+     "allin": 0.06734006734006734
+    }
+   }
+  },
+  "threeBetThen4bet": {
+   "threeBetWidth": {
+    "cont": 0.2616892911010558,
+    "call": 0,
+    "raise": 0.2616892911010558,
+    "allin": 0
+   },
+   "vs4bet": {
+    "v2": {
+     "cont": 0.44668587896253603,
+     "call": 0.28530259365994237,
+     "raise": 0,
+     "allin": 0.16138328530259366
+    },
+    "ctx": {
+     "cont": 0.44668587896253603,
+     "call": 0.28530259365994237,
+     "raise": 0,
+     "allin": 0.16138328530259366
+    }
+   }
+  },
+  "limpThenRaise": {
+   "sbLimpClasses": 0,
+   "raised": null
+  },
+  "named": {
+   "BB vs CO 2.5bb": {
+    "22": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "55": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "Q8o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "Q4o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "K5o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "J7o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "T6o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "A4o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "65s": {
+     "v2": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "76s": {
+     "v2": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "K7s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "A5s": {
+     "v2": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    },
+    "T9s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-within-assumptions"
+    }
+   },
+   "BB vs CO 4bb + BTN call": {
+    "22": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "55": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "Q8o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "Q4o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "K5o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "J7o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "T6o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "A4o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "65s": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "76s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "K7s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "A5s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "T9s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    }
+   },
+   "BB vs CO 6bb + BTN call": {
+    "22": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "55": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "Q8o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "Q4o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "K5o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "J7o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "T6o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "A4o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "65s": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "76s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "K7s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "A5s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "T9s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    }
+   },
+   "BB vs UTG 2bb + CO, BTN, SB call": {
+    "22": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "55": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "Q8o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "Q4o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "K5o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "J7o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "T6o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "A4o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "65s": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "76s": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "K7s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "A5s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    },
+    "T9s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "overcall-bounded-by-hu-chart"
+    }
+   },
+   "BB vs BTN 8bb": {
+    "22": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "55": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "Q8o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "Q4o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "K5o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "J7o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "T6o": {
+     "v2": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "A4o": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "65s": {
+     "v2": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "76s": {
+     "v2": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "K7s": {
+     "v2": {
+      "fold": 0,
+      "call": 1,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "A5s": {
+     "v2": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    },
+    "T9s": {
+     "v2": {
+      "fold": 0,
+      "call": 0,
+      "raise": 1,
+      "allin": 0
+     },
+     "ctx": {
+      "fold": 1,
+      "call": 0,
+      "raise": 0,
+      "allin": 0
+     },
+     "ctxRule": "chart-outside-size"
+    }
+   }
+  }
+ }
+}

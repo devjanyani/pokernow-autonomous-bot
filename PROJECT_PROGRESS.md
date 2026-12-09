@@ -4,7 +4,41 @@ Last updated: 2026-12-05. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-12-08, Phase 3.2G: decision-point counterfactual evaluator; correct, NOT qualified)
+## Checkpoint (2026-12-08, Phase 3.3A: preflop strategy audit and range reconstruction plan; audit only)
+
+- **Report:** [reports/PHASE_3_3A_PREFLOP_AUDIT.md](reports/PHASE_3_3A_PREFLOP_AUDIT.md); data in
+  [reports/PHASE_3_3A_AUDIT_DATA.json](reports/PHASE_3_3A_AUDIT_DATA.json).
+- **No production change.** `contextual` was read and measured, not enabled. No benchmark was used.
+- **Method:**
+  - deterministic enumeration (`sim/bot/a33-preflop-audit.ts`): 3,354 states, plus 169-class widths by open size,
+    stack depth, callers and Hero's earlier action;
+  - 11 public references inventoried with their assumptions (GTO Wizard, RangeConverter, Upswing, Greenline, ...).
+- **Coverage:**
+  - 6-max: 61% of decision states and 91% of self-play decisions come from charts.
+  - 9-max: 39% of states and 54% of decisions, all of them 6-max data mapped by players behind.
+  - **No data at any table size** for open-plus-callers, flat-then-3bet or cold 3-bet spots.
+- **Confirmed defects D1-D8:**
+  - size-blind responses (BB vs BTN continues 53% from 2bb to 10bb);
+  - a price-blind multiway band that calls Q8o / K5o / A4o;
+  - 100bb ranges reused from 20bb to 200bb, with undesigned jams at 17-40bb;
+  - jumpy opponent range scaling;
+  - "top 2% or fold" after flatting;
+  - squeezes answered with heads-up charts;
+  - full-ring early openers answered with the 6-max UTG chart;
+  - size-blind opponent opening ranges.
+- **`contextual` assessment:** it fixes D2-D4 but has a 3.5bb cliff (53% → 31.5% at 4bb → 11.9% at 8bb) and a price gate
+  that folds 22 / 76s / A5s at good prices.
+  - Extractable: the smooth scaling, the medium-stack jam bound, the multiway ⊆ heads-up bound and entering-range
+    ranking.
+  - Not extractable: the gate and the cliff.
+- **Tests:** `tests/bot/preflop-audit-33a.test.ts` (6) pins the current behaviour for 3.3B to flip.
+- **Next (on instruction, Phase 3.3B):** four OFF-by-default flags:
+  - P1 `multiwayBound`;
+  - P2 `sizeGraded`;
+  - P3 `mediumStackJam`;
+  - P4 `smoothScale`.
+
+## Previous checkpoint (2026-12-08, Phase 3.2G: decision-point counterfactual evaluator; correct, NOT qualified)
 
 - **Report:** [reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md](reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md);
   aggregates in [reports/PHASE_3_2G_AGGREGATES.json](reports/PHASE_3_2G_AGGREGATES.json).

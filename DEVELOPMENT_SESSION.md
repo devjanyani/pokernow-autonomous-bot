@@ -1,8 +1,34 @@
 # Development session log
 
+2026-12-08: Phase 3.3A, preflop strategy audit, from `673678d` (audit only; 0.9.3).
+
+## Current state (checkpoint, Phase 3.3A)
+
+- **Report:** `reports/PHASE_3_3A_PREFLOP_AUDIT.md`; data in `reports/PHASE_3_3A_AUDIT_DATA.json`.
+- **Code (measurement only):**
+  - `sim/bot/a33-preflop-audit.ts`: `coverage`, `sensitivity`, `frequency`. It exports `state()` and `decide()` for
+    tests.
+  - `tests/bot/preflop-audit-33a.test.ts` (6): AUDIT-1 to AUDIT-6 pin the current behaviour.
+- **Findings:**
+  - Confirmed defects D1-D8 (size-blind, multiway band, depth reuse, scaling, post-entry inconsistencies, full-ring
+    early openers).
+  - Uncertainties U1-U7 (Greenline page 9, unraked widths, multiway widths, live large opens, deep stacks).
+- **Lessons:**
+  - The self-play decision mix hides the live problems: v2 opponents rarely flat-call, so multiway spots are rare in
+    self-play but common live.
+  - References are almost all raked, and PokerNow is usually unraked; calling ranges are rake-dependent.
+  - A size-aware fix must be graded. `contextual`'s 3.5bb switch turns a size-blind defect into an over-folding one.
+
+## To resume
+
+Only on instruction: Phase 3.3B (report §7: P1-P4 as four OFF-by-default flags, each with flipped audit tests and a
+before/after sensitivity table).
+
+---
+
 2026-12-08: Phase 3.2G, decision-point counterfactual evaluator, from `151a118` (simulator only; 0.9.3).
 
-## Current state (checkpoint, Phase 3.2G)
+## Previous state (checkpoint, Phase 3.2G)
 
 - **Report:** `reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md`.
 - **Code:**
@@ -22,7 +48,7 @@
 
 ## To resume
 
-Only on instruction: Phase 3.2H (report §10).
+(Phase 3.3A followed; see above. Phase 3.2H not started.)
 
 ---
 

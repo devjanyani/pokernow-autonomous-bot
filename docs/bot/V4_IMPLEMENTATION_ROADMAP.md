@@ -295,6 +295,29 @@ The items of §1.3.4 (large-open data, precedence, quarantine, medium stacks) fo
    disagreement points.
 3. No promotion from local values alone.
 
+#### 1.3.10 Phase 3.3A (2026-12-08): preflop strategy audit; plan only
+
+[reports/PHASE_3_3A_PREFLOP_AUDIT.md](../../reports/PHASE_3_3A_PREFLOP_AUDIT.md).
+
+- **Method:** deterministic enumeration of every preflop decision path, with no benchmark.
+- **Coverage:** charts back 61% of 6-max and 39% of 9-max decision states. Open-plus-callers, flat-then-3bet and cold
+  3-bet spots have no data at any table size.
+- **Confirmed defects D1-D8**, chiefly:
+  - size-blind responses;
+  - a price-blind multiway band;
+  - 100bb ranges reused at every depth.
+- **The disabled `contextual` candidate** fixes some of these but adds a 3.5bb over-folding cliff. Only parts of it are
+  extractable.
+
+**Next (on instruction), Phase 3.3B:**
+1. P1 `multiwayBound`.
+2. P2 `sizeGraded`.
+3. P3 `mediumStackJam`.
+4. P4 `smoothScale`.
+
+All four are OFF-by-default flags with deterministic tests. P5-P7 (post-entry consistency, one pack per line,
+full-ring openers) follow. No promotion without a separate decision.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |
