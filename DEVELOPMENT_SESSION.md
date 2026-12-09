@@ -1,8 +1,34 @@
 # Development session log
 
+2026-12-08: Phase 3.2G, decision-point counterfactual evaluator, from `151a118` (simulator only; 0.9.3).
+
+## Current state (checkpoint, Phase 3.2G)
+
+- **Report:** `reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md`.
+- **Code:**
+  - `src/bot/sim/counterfactual.ts`: fixture, replay, `sampleHolding`, `rollout`, `evaluateDecision`.
+  - `counterfactual-models.ts`, `counterfactual-toys.ts`.
+  - `sim/bot/g32-counterfactual.ts`: capture, plan, run, toys, report.
+  - `negativeAction` is now exported from `sim/bot/v4-bench.ts` (otherwise unchanged).
+  - Tests: `tests/bot/counterfactual-32g.test.ts` (16).
+- **Verdict:**
+  - Correct, exact on the toys, and pairing helps (about 3× on continuing pairs).
+  - **Not qualified:** Q6 failed. The rare-outcome interval is unreliable, and the v2 opponents under-call shoves.
+- **Lessons:**
+  - A "deliberately poor" control must be poor under the opponent model, not just by intuition. The 72o all-in costs
+    only 1.9bb against version 2 opponents.
+  - Pairing cannot help when one branch is a fold; measure efficiency on pairs where both branches continue.
+  - Between-fixture variance, not rollout noise, limits population estimates. Spend on fixtures, not runouts.
+
+## To resume
+
+Only on instruction: Phase 3.2H (report §10).
+
+---
+
 2026-12-05: Phase 3.2F, adaptive preflop opponent, from `580b0e6` (simulator only; 0.9.3).
 
-## Current state (checkpoint, Phase 3.2F)
+## Previous state (checkpoint, Phase 3.2F)
 
 - **Report:** `reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md`.
 - **Code:**
@@ -25,7 +51,7 @@
 
 ## To resume
 
-Only on instruction: Phase 3.2G (report §10).
+(Phase 3.2G followed; see above.)
 
 ---
 

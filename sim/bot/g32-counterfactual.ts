@@ -237,7 +237,7 @@ export function toyStudy(seed: number, reps: number): { rows: ToyRow[]; exact: R
 
 // ---------- report (aggregation) ----------
 
-function aggregate(jobs: Job[], lines: Record<string, any>[]) {
+function aggregate(jobs: Job[], lines: Record<string, any>[], handsDealt?: number) {
   const by = new Map(lines.map((l) => [l.id, l]));
   const missing = jobs.filter((j) => !by.has(j.id)).map((j) => j.id);
   const illegal = lines.reduce((s, l) => s + (l.illegal ?? 0), 0);
@@ -270,9 +270,10 @@ function aggregate(jobs: Job[], lines: Record<string, any>[]) {
   if (nn.length) {
     const meta = nn[0].meta as { deviations: number; hands: number };
     const loc = summarize(nn.map((l) => l.diff.mean));
-    const rate = meta.deviations / meta.hands;
+    // Per hand DEALT: hands where Hero never acted (a walk in the big blind) count, with no deviation.
+    const rate = meta.deviations / (handsDealt ?? meta.hands);
     const ms = nn.reduce((s, l) => s + l.ms, 0);
-    negnit = { m: nn.length, deviations: meta.deviations, hands: meta.hands, rate, local: loc, bb100: 100 * rate * loc.mean, se100: 100 * rate * loc.se, ci100: 100 * rate * loc.se * t975(nn.length - 1), cpuMs: ms, rollouts: nn.reduce((s, l) => s + l.rollouts, 0) };
+    negnit = { m: nn.length, deviations: meta.deviations, handsWithDecision: meta.hands, handsDealt: handsDealt ?? meta.hands, rate, local: loc, bb100: 100 * rate * loc.mean, se100: 100 * rate * loc.se, ci100: 100 * rate * loc.se * t975(nn.length - 1), cpuMs: ms, rollouts: nn.reduce((s, l) => s + l.rollouts, 0) };
   }
   const geo = (xs: number[]) => { const ok = xs.filter((x) => Number.isFinite(x) && x > 0); return Math.exp(ok.reduce((s, x) => s + Math.log(x), 0) / ok.length); };
   const effOf = (xs: { effRatio: number; varRatio: number }[]) => ({ n: xs.length, geoMeanEffRatio: geo(xs.map((f) => f.effRatio)), geoMeanVarRatio: geo(xs.map((f) => f.varRatio)), over1: xs.filter((f) => f.effRatio > 1).length });
@@ -310,7 +311,7 @@ async function main() {
     const jobs: Job[] = JSON.parse(fs.readFileSync(opt(a, 'jobs'), 'utf8'));
     const files = a.filter((x) => x.endsWith('.jsonl'));
     const lines = files.flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
-    const agg = aggregate(jobs, lines);
+    const agg = aggregate(jobs, lines, opt(a, 'hands') ? Number(opt(a, 'hands')) : undefined);
     const toys = opt(a, 'toys') ? JSON.parse(fs.readFileSync(opt(a, 'toys'), 'utf8')) : null;
     fs.writeFileSync(opt(a, 'out'), JSON.stringify({ toys, ...agg }, null, 1));
     console.error(JSON.stringify({ missing: agg.missing.length, illegal: agg.illegal, efficiency: agg.efficiency, crn: agg.crn, negnit: agg.negnit, cpuMin: agg.cpuMs / 60000, rollouts: agg.rollouts }, null, 1));

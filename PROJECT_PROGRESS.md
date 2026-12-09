@@ -4,7 +4,38 @@ Last updated: 2026-12-05. Branch `autonomous-bot`. Version 0.9.3.
 
 Detailed documents: [docs/bot/README.md](docs/bot/README.md) (install and use), [TRACKING](docs/bot/TRACKING.md) (state reconstruction, what the real recording showed, debug bundle, next live test), [ARCHITECTURE](docs/bot/ARCHITECTURE.md), [STRATEGY](docs/bot/STRATEGY.md), [STORAGE](docs/bot/STORAGE.md), [LIMITATIONS](docs/bot/LIMITATIONS.md), [STRATEGY_V2_DIAGNOSIS](docs/bot/STRATEGY_V2_DIAGNOSIS.md) (why v2 does not beat v1), [POKER_DATA_TRAINING_ROADMAP](docs/bot/POKER_DATA_TRAINING_ROADMAP.md) (plan for Phase 2.2), [LONG_SESSION_DIAGNOSTIC_AUDIT](docs/bot/LONG_SESSION_DIAGNOSTIC_AUDIT.md) (the 2026-11-16 recording), [PHASE_2_2_REPORT](docs/bot/PHASE_2_2_REPORT.md) (reference evaluation, independent opponents, river solver reference). Session log: [DEVELOPMENT_SESSION.md](DEVELOPMENT_SESSION.md).
 
-## Checkpoint (2026-12-05, Phase 3.2F: adaptive preflop opponent; valid, but no formal admission justified)
+## Checkpoint (2026-12-08, Phase 3.2G: decision-point counterfactual evaluator; correct, NOT qualified)
+
+- **Report:** [reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md](reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md);
+  aggregates in [reports/PHASE_3_2G_AGGREGATES.json](reports/PHASE_3_2G_AGGREGATES.json).
+- **No production change.** `contextual` was not run.
+- **What was built:** a simulator-only replay evaluator of the local value of action A vs B at a fixed decision.
+  - `src/bot/sim/counterfactual*.ts`: fixtures with public information only; exact rejection sampling of hidden
+    holdings under the opponent model; paired (common random numbers) or independent rollouts, clustered by holding.
+  - Version 2 continuation for Hero.
+  - 16 tests.
+- **Protocol:** pre-registered (`3b5d5ac`) before any run. Seeds 44101 / 44201 / 44301.
+- **Passed:**
+  - exact toy values, including "65% equity, but checking beats betting";
+  - no bias; coverage 0.905-0.98;
+  - identical actions exactly 0; pairing never moved a mean;
+  - 0 illegal actions in 89,840 rollouts.
+- **Pairing gains:** variance per unit of compute improves about 3× on pairs where both actions continue, and about
+  1× when one is a fold.
+- **Failed (Q6):**
+  - A 72o UTG all-in was not separated from folding: +1.55 [−0.87, +3.97]bb.
+  - The v2 opponents call a 100bb shove only 3.7% of the time (AA / KK), and the intervals undercover with rare large
+    outcomes.
+- **Model uncertainty:**
+  - Across the v2 / tight / loose-passive / adaptive models: 1 of 16 decisions is robust, 2 flip sign and 13 are
+    unresolved.
+  - Local values move 2-10bb between models.
+- **`neg-nit` comparison:** decision level +0.1 ± 13.6bb/100, against −10 ± 10 at the hand level (pooled 3.2E).
+  The decision level is about 10× more precise per CPU second, but measures a different estimand.
+- **Next (on instruction, Phase 3.2H):** a tail rule plus a second interval, then re-qualify on fresh seeds, then a
+  model-robust `contextual` comparison (report §10).
+
+## Previous checkpoint (2026-12-05, Phase 3.2F: adaptive preflop opponent; valid, but no formal admission justified)
 
 - **Report:** [reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md](reports/PHASE_3_2F_ADAPTIVE_OPPONENT.md); aggregates in
   [reports/PHASE_3_2F_PILOT_AGGREGATES.json](reports/PHASE_3_2F_PILOT_AGGREGATES.json).

@@ -274,6 +274,27 @@ The items of §1.3.4 (large-open data, precedence, quarantine, medium stacks) fo
    random numbers, validated by deterministic tests and the two-control rule on 43301 / 43401.
 2. **Or:** the formal `b-six-adapt-100` admission run at about 80,000 hands per engine per range.
 
+#### 1.3.9 Phase 3.2G (2026-12-08): decision-point counterfactual evaluator; correct, not qualified
+
+[reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md](../../reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md).
+
+- **Estimand:** the local decision value E[V_A − V_B] from a fixed decision, under a stated continuation (Hero: version
+  2) and opponent model. It is not whole-strategy bb/100.
+- **Checks:**
+  - The evaluator is exact on four analytical toys.
+  - It is unbiased, gives exactly 0 for identical actions, and pairing leaves the mean unchanged.
+  - Pairing cuts variance per unit of compute about 3× when both actions continue.
+- **Not qualified:**
+  - A 72o all-in was not separated from folding, because of rare large outcomes and v2 opponents that under-call
+    shoves.
+  - Model sensitivity is large: 13 of 16 decisions are unresolved across four opponent models.
+
+**Next (on instruction), Phase 3.2H:**
+1. A tail rule plus a second interval, and re-qualification on fresh seeds.
+2. Only then a frozen, model-robust local comparison of `contextual` vs version 2 on mechanically selected
+   disagreement points.
+3. No promotion from local values alone.
+
 ## 2. Phase 3.2: validated preflop range data and mixed-frequency actions
 
 | Item | Content |

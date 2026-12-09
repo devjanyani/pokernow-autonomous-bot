@@ -255,3 +255,11 @@ outside the reserved 41000-41999 block.
 | Held-out | 37036-37045 | – | reserved; not touched |
 
 Development smoke runs used seeds 1 and 2 only. Protocol and criteria: `reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md` §0.
+
+**Outcome (recorded after the runs, 2026-12-08):**
+- 44101 (capture, 1,000 hands), 44201 (plan) and 44301 (toys) are **used**.
+- Post-hoc P3 diagnostic seeds 990001-990003 are used once, outside every registered range.
+- The evaluator is correct on every mechanical and exactness criterion but **not qualified**: Q6 failed, because the
+  72o all-in was not separated from folding.
+- 43301 / 43401 are still unused. Held-out seeds 37036-37045 are untouched. See
+  `reports/PHASE_3_2G_COUNTERFACTUAL_EVALUATOR.md`.
